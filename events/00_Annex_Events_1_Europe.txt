@@ -33163,7 +33163,323 @@ country_event = { #Fate of Marche-Umbria
 		recheck_annexations = yes
 	}
 }
+country_event = { #Fate of Kavala
+	id = annex.1203
+	title = annexation_1613
+	desc = annexation_1613_desc
+	picture = GFX_report_PB_Peace_Deals_Europe
 
+	is_triggered_only = yes
+
+	immediate = {
+
+		if = {
+			limit = {
+				OR = {
+					1042 = { is_claim_or_core_of_ROOT = yes } #Pirin
+					184 = { is_claim_or_core_of_ROOT = yes } #East Thrace
+					731 = { is_claim_or_core_of_ROOT = yes } #Thessaloniki
+				}
+			}
+			save_event_target_as = can_annex
+		}
+
+		#Pirin
+		if = {
+			limit = {
+				1042 = {
+					annexations_state_owner_is_valid_grant_target = yes
+					owner = {
+						ROOT_can_grant_land = yes
+					}
+				}
+			}
+			var:1042.owner = { save_event_target_as = pirin }
+		}
+
+		#East Thrace
+		if = {
+			limit = {
+				184 = {
+					annexations_state_owner_is_valid_grant_target = yes
+					owner = {
+						ROOT_can_grant_land = yes
+						NOT = { tag = event_target:pirin }
+					}
+				}
+			}
+			var:184.owner = { save_event_target_as = east_thrace }
+		}
+
+		#Thessaloniki
+		if = {
+			limit = {
+				731 = {
+					annexations_state_owner_is_valid_grant_target = yes
+					owner = {
+						ROOT_can_grant_land = yes
+						NOT = { tag = event_target:pirin }
+						NOT = { tag = event_target:east_thrace }
+					}
+				}
+			}
+			var:731.owner = { save_event_target_as = thessaloniki }
+		}
+	}
+
+	option = { #Give to owner of Pirin
+		log = "[GetLogInfo]: event annex.1203 option annex.1203.a"
+		name = annex.1203.a
+		trigger = {
+			has_event_target = pirin
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:pirin }
+				OR = {
+					is_ally_with = event_target:east_thrace
+					is_ally_with = event_target:thessaloniki
+				}
+			}
+			modifier = {
+				factor = 0.1
+				event_target:pirin = { is_subject = yes }
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:pirin }
+		1613 = { transfer_if_owned = yes } #Kavala
+	}
+
+	option = { #Give to owner of East Thrace
+		log = "[GetLogInfo]: event annex.1203 option annex.1203.b"
+		name = annex.1203.b
+		trigger = {
+			has_event_target = east_thrace
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:east_thrace }
+				OR = {
+					is_ally_with = event_target:pirin
+					is_ally_with = event_target:thessaloniki
+				}
+			}
+			modifier = {
+				factor = 0.1
+				event_target:east_thrace = { is_subject = yes }
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:east_thrace }
+		1613 = { transfer_if_owned = yes } #Kavala
+	}
+
+	option = { #Give to owner of Thessaloniki
+		log = "[GetLogInfo]: event annex.1203 option annex.1203.c"
+		name = annex.1203.c
+		trigger = {
+			has_event_target = thessaloniki
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:thessaloniki }
+				OR = {
+					is_ally_with = event_target:pirin
+					is_ally_with = event_target:east_thrace
+				}
+			}
+			modifier = {
+				factor = 0.1
+				event_target:thessaloniki = { is_subject = yes }
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:thessaloniki }
+		1613 = { transfer_if_owned = yes } #Kavala
+	}
+
+	option = { #Give to overlord
+		log = "[GetLogInfo]: event annex.1203 option annex.give_to_overlord"
+		name = annex.give_to_overlord
+		trigger = {
+			annexations_should_give_lands_to_overlord = yes
+		}
+		ai_chance = { base = 100 }
+		set_temp_variable = { tag_to_release = overlord }
+		1613 = { transfer_if_owned = yes } #Kavala
+	}
+
+	option = { #Integrate
+		log = "[GetLogInfo]: event annex.1203 option annex.integration"
+		name = annex.integration
+		trigger = {
+			annexations_can_annex = yes
+		}
+		ai_chance = { base = 100 }
+		1613 = { add_claim_of_ROOT = yes } #Kavala
+	}
+
+	option = { #Cancel
+		log = "[GetLogInfo]: event annex.1203 option annex.cancel"
+		name = annex.cancel
+		ai_chance = { base = 0 }
+	}
+
+	after = {
+		recheck_annexations = yes
+	}
+}
+
+country_event = { #Fate of Macedon
+	id = annex.1204
+	title = annexation_1612
+	desc = annexation_1612_desc
+	picture = GFX_report_PB_Peace_Deals_Europe
+
+	is_triggered_only = yes
+
+	immediate = {
+
+		if = {
+			limit = {
+				OR = {
+					106 = { is_claim_or_core_of_ROOT = yes } #Vardar
+					1043 = { is_claim_or_core_of_ROOT = yes } #Upper Macedonia
+				}
+			}
+			save_event_target_as = can_annex
+		}
+
+		#Vardar
+		if = {
+			limit = {
+				106 = {
+					annexations_state_owner_is_valid_grant_target = yes
+					owner = {
+						ROOT_can_grant_land = yes
+					}
+				}
+			}
+			var:106.owner = { save_event_target_as = vardar }
+		}
+
+		#Upper Macedonia
+		if = {
+			limit = {
+				1043 = {
+					annexations_state_owner_is_valid_grant_target = yes
+					owner = {
+						ROOT_can_grant_land = yes
+						NOT = { tag = event_target:vardar }					}
+				}
+			}
+			var:1043.owner = { save_event_target_as = upper_macedonia }
+		}
+	}
+
+	option = { #Give to owner of Vardar
+		log = "[GetLogInfo]: event annex.1204 option annex.1204.a"
+		name = annex.1204.a
+		trigger = {
+			has_event_target = vardar
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:vardar }
+				OR = {
+					is_ally_with = event_target:upper_macedonia
+				}
+			}
+			modifier = {
+				factor = 0.1
+				event_target:vardar = { is_subject = yes }
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:vardar }
+		1612 = { transfer_if_owned = yes } #Macedon
+	}
+
+	option = { #Give to owner of Upper Macedonia
+		log = "[GetLogInfo]: event annex.1204 option annex.1204.b"
+		name = annex.1204.b
+		trigger = {
+			has_event_target = upper_macedonia
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:upper_macedonia }
+				OR = {
+					is_ally_with = event_target:vardar
+				}
+			}
+			modifier = {
+				factor = 0.1
+				event_target:upper_macedonia = { is_subject = yes }
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:upper_macedonia }
+		1612 = { transfer_if_owned = yes } #Macedon
+	}
+
+	option = { #Give to overlord
+		log = "[GetLogInfo]: event annex.1204 option annex.give_to_overlord"
+		name = annex.give_to_overlord
+		trigger = {
+			annexations_should_give_lands_to_overlord = yes
+		}
+		ai_chance = { base = 100 }
+		set_temp_variable = { tag_to_release = overlord }
+		1612 = { transfer_if_owned = yes } #Macedon
+	}
+
+	option = { #Integrate
+		log = "[GetLogInfo]: event annex.1204 option annex.integration"
+		name = annex.integration
+		trigger = {
+			annexations_can_annex = yes
+		}
+		ai_chance = { base = 100 }
+		1612 = { add_claim_of_ROOT = yes } #Macedon
+	}
+
+	option = { #Cancel
+		log = "[GetLogInfo]: event annex.1204 option annex.cancel"
+		name = annex.cancel
+		ai_chance = { base = 0 }
+	}
+
+	after = {
+		recheck_annexations = yes
+	}
+}
 country_event = { #Fate of Germany (BLANKET DECISION)
 	id = annex.1999
 	title = annexation_1185
