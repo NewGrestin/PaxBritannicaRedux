@@ -16,7 +16,6 @@ add_namespace = denmark_agenda
 		is_triggered_only = yes
 
 		immediate = {
-			# Guard: the agenda may have ended, or this country already voted
 			if = {
 				limit = {
 					has_global_flag = DEN_agenda_active
@@ -36,6 +35,163 @@ add_namespace = denmark_agenda
 
 		option = {
 			name = denmark_agenda.1.a
+		}
+	}
+
+	country_event = {
+		id = denmark_agenda.2
+		title = denmark_agenda.2.t
+		desc = denmark_agenda.2.d
+		picture = GFX_report_event_generic_sign_treaty1
+
+		is_triggered_only = yes
+
+		option = {
+			name = denmark_agenda.2.a # Agree
+			ai_chance = { base = 1 }
+
+			event_target:DEN_agenda_proposer = {
+				set_country_flag = DEN_agenda_DEN_agreed
+				set_country_flag = DEN_agenda_DEN_responded
+				if = {
+					limit = {
+						has_country_flag = DEN_agenda_DEN_responded
+						has_country_flag = DEN_agenda_NOR_responded
+					}
+					country_event = { id = denmark_agenda.4 }
+				}
+			}
+		}
+
+		option = {
+			name = denmark_agenda.2.b # Refuse
+			ai_chance = { base = 0 }
+
+			event_target:DEN_agenda_proposer = {
+				set_country_flag = DEN_agenda_DEN_responded
+				if = {
+					limit = {
+						has_country_flag = DEN_agenda_DEN_responded
+						has_country_flag = DEN_agenda_NOR_responded
+					}
+					country_event = { id = denmark_agenda.4 }
+				}
+			}
+		}
+	}
+
+	country_event = {
+		id = denmark_agenda.3
+		title = denmark_agenda.3.t
+		desc = denmark_agenda.3.d
+		picture = GFX_report_event_generic_sign_treaty1
+
+		is_triggered_only = yes
+
+		option = {
+			name = denmark_agenda.3.a # Agree
+			ai_chance = { base = 1 }
+
+			event_target:DEN_agenda_proposer = {
+				set_country_flag = DEN_agenda_NOR_agreed
+				set_country_flag = DEN_agenda_NOR_responded
+				if = {
+					limit = {
+						has_country_flag = DEN_agenda_DEN_responded
+						has_country_flag = DEN_agenda_NOR_responded
+					}
+					country_event = { id = denmark_agenda.4 }
+				}
+			}
+		}
+
+		option = {
+			name = denmark_agenda.3.b # Refuse
+			ai_chance = { base = 0 }
+
+			event_target:DEN_agenda_proposer = {
+				set_country_flag = DEN_agenda_NOR_responded
+				if = {
+					limit = {
+						has_country_flag = DEN_agenda_DEN_responded
+						has_country_flag = DEN_agenda_NOR_responded
+					}
+					country_event = { id = denmark_agenda.4 }
+				}
+			}
+		}
+	}
+
+	country_event = {
+		id = denmark_agenda.4
+		title = denmark_agenda.4.t
+		desc = denmark_agenda.4.d
+		desc = {
+			trigger = { has_country_flag = DEN_agenda_DEN_agreed }
+			text = denmark_agenda.4.d_den_yes
+		}
+		desc = {
+			trigger = { NOT = { has_country_flag = DEN_agenda_DEN_agreed } }
+			text = denmark_agenda.4.d_den_no
+		}
+		desc = {
+			trigger = { has_country_flag = DEN_agenda_NOR_agreed }
+			text = denmark_agenda.4.d_nor_yes
+		}
+		desc = {
+			trigger = { NOT = { has_country_flag = DEN_agenda_NOR_agreed } }
+			text = denmark_agenda.4.d_nor_no
+		}
+		picture = GFX_report_event_generic_sign_treaty1
+
+		is_triggered_only = yes
+
+		# Both agreed
+		option = {
+			name = denmark_agenda.4.a
+			trigger = {
+				has_country_flag = DEN_agenda_DEN_agreed
+				has_country_flag = DEN_agenda_NOR_agreed
+			}
+			DEN = { 
+				every_enemy_country = {
+					limit = { 
+						is_valid_peace_target = yes
+					}
+					white_peace_with_PREV = yes
+				}
+			}
+			DEN_peace_effect = yes
+
+			clr_country_flag = DEN_agenda_DEN_agreed
+			clr_country_flag = DEN_agenda_NOR_agreed
+			clr_country_flag = DEN_agenda_DEN_responded
+			clr_country_flag = DEN_agenda_NOR_responded
+		}
+
+		# At least one refused
+		option = {
+			name = denmark_agenda.4.b
+			trigger = {
+				OR = {
+					NOT = { has_country_flag = DEN_agenda_DEN_agreed }
+					NOT = { has_country_flag = DEN_agenda_NOR_agreed }
+				}
+			}
+			if = {
+				limit = {
+					NOT = { has_country_flag = DEN_agenda_NOR_agreed }
+				}
+				activate_targeted_decision = {
+					target = NOR
+					decision = DEN_propose_agenda_7
+				}
+			}
+
+			clr_country_flag = DEN_agenda_DEN_agreed
+			clr_country_flag = DEN_agenda_NOR_agreed
+			clr_country_flag = DEN_agenda_DEN_responded
+			clr_country_flag = DEN_agenda_NOR_responded
 		}
 	}
 
