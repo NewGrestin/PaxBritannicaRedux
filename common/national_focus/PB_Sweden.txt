@@ -1111,9 +1111,69 @@ focus_tree = {
         relative_position_id = SWE_no_swede_left_behind
 
         search_filters = { FOCUS_FILTER_STABILITY }
+
+        select_effect = {
+            hidden_effect = {
+                country_event = sweden.31
+            }
+        }
         
         completion_reward = {
             country_event = sweden.13
+            hidden_effect = {
+				if = {
+					limit = {
+						OR = {
+							check_variable = { SWE_cabinet_policy_support < 1 }
+							check_variable = { SWE_opposition_concessions > 3 }
+						}
+						has_completed_focus = SWE_occupy_the_mines
+						has_completed_focus = SWE_prioritize_non_interference
+						has_country_flag = SWE_krueger_deal
+						has_character = SWE_vasily_levonen
+					}
+					country_event = sweden.23 # LUDDITES
+				}
+				else_if = {
+					# Coalition holds (support above 0) AND the opposition is satisfied (support <= concessions)
+					limit = {
+						check_variable = { SWE_opposition_concessions > 0 }
+						check_variable = {
+							var = SWE_cabinet_policy_support
+							value = SWE_opposition_concessions
+							compare = greater_than_or_equals
+						}
+					}
+					set_country_flag = SWE_cc
+					country_event = sweden.16 # coalition survives
+				}
+				else_if = {
+					limit = {
+						check_variable = { SWE_economic_credits < 4 }
+					}
+					set_country_flag = SWE_nc
+					country_event = sweden.15 # coalition dies
+					if = {
+						limit = {
+							has_completed_focus = SWE_the_kohandeln
+						}
+						country_event = { id = sweden_bills.16 days = 9 }
+					}
+				}
+				else = {
+					country_event = sweden.15 # coalition dies
+					country_event = { id = sweden.14 days = 30 } # AFARS path
+					if = {
+						limit = {
+							has_completed_focus = SWE_the_kohandeln
+						}
+						country_event = { id = sweden_bills.16 days = 9 }
+					}
+				}
+				country_event = sweden_bills.15
+				
+				activate_mission = SWE_snap_elections
+			}
         }
     }
 
@@ -1383,12 +1443,21 @@ focus_tree = {
         search_filters = { FOCUS_FILTER_STABILITY }
 
         completion_reward = {
-            add_ideas = SWE_kiruna_grimeton_array
+            add_ideas = SWE_kiruna_grimeton_array #eventually turn into a decision to construct stuff
+            custom_effect_tooltip = tooltip_white_line
+            add_to_variable = {
+				var = SWE_unemployment_rate
+				value = -25000
+				tooltip = SWE_unemployment_rate_sub_tt
+			}
             add_to_variable = {
 				var = SWE_automation_level
 				value = 4
 				tooltip = SWE_automation_level_add_tt
 			}
+            SWE_automation_crisis_calculations = yes
+            SWE_affarsimperium_calculations = yes
+            custom_effect_tooltip = tooltip_white_line
             1366 = {
 				add_building_construction = {
 					type = research_center
@@ -1642,7 +1711,7 @@ focus_tree = {
             add_stability = -0.05
             if = {
                 limit = {
-                    has_completed_focus = SWE_kohandeln
+                    has_completed_focus = SWE_the_kohandeln
                 }
                 add_stability = -0.10
             }
@@ -2305,7 +2374,7 @@ focus_tree = {
     focus = {
         id = SWE_victory_of_the_rights_league
         icon = GFX_goal_SWE_quiding
-        x = -24
+        x = -17
         y = 20
         cost = 10
         available = {
@@ -2648,23 +2717,9 @@ focus_tree = {
     focus = {
         id = SWE_give_into_quidingite_orthodoxy
         icon = GFX_goal_AME_Crittenden
-        x = -13
-        y = 30
+        x = 0
+        y = 28
         cost = 45
-
-        search_filters = { FOCUS_FILTER_POLITICAL }
-        completion_reward = {
-        }
-    }
-
-    focus = {
-        id = SWE_the_social_ideal_and_right_way
-        icon = GFX_goal_PB_AME_Good_Speech
-        x = 1
-        y = 2
-        cost = 45
-        prerequisite = { focus = SWE_enter_the_red_room }
-        relative_position_id = SWE_enter_the_red_room
 
         search_filters = { FOCUS_FILTER_POLITICAL }
         completion_reward = {
@@ -2734,6 +2789,7 @@ focus_tree = {
         relative_position_id = SWE_enter_the_red_room
         search_filters = { FOCUS_FILTER_POLITICAL }
         completion_reward = {
+            country_event = sweden_ss.13
         }
     }
 
@@ -3005,6 +3061,9 @@ focus_tree = {
         x = -1
         y = 1
         cost = 35
+        available = {
+            has_country_flag = SWE_strindberg_kretts
+        }
         prerequisite = { focus = SWE_meet_with_hoglund_blanket }
         relative_position_id = SWE_meet_with_hoglund_blanket
         mutually_exclusive = { focus = SWE_proceduralist_kretts_adoption }
@@ -3025,6 +3084,9 @@ focus_tree = {
         x = 1
         y = 1
         cost = 35
+        available = {
+            has_country_flag = SWE_reformist_kretts
+        }
         prerequisite = { focus = SWE_meet_with_hoglund_blanket }
         relative_position_id = SWE_meet_with_hoglund_blanket
         mutually_exclusive = { focus = SWE_draft_new_swedish_municipal_law }
@@ -3605,39 +3667,6 @@ focus_tree = {
     }
 
     focus = {
-        id = SWE_inferno
-        icon = GFX_bop_SWE_strindberg_Side_insane
-        x = -1
-        y = 1
-        cost = 10
-        prerequisite = { 
-            focus = SWE_thrift_and_cooperative 
-            focus = SWE_aeropagus_of_european_erudition 
-        }
-        relative_position_id = SWE_aeropagus_of_european_erudition
-        search_filters = { FOCUS_FILTER_POLITICAL }
-        completion_reward = {
-            add_ideas = PB_public_meetings_monitored
-            custom_effect_tooltip = tooltip_white_line
-            add_intel = {
-				target = RUS
-				army_intel = 30
-			}
-			add_intel = {
-				target = FRA
-				army_intel = 30
-			}
-            if = {
-				limit = {
-					has_dlc = "La Resistance"
-				}
-				custom_effect_tooltip = tooltip_white_line
-				upgrade_intelligence_agency = upgrade_anti_partisan
-			}
-        }
-    }
-
-    focus = {
         id = SWE_dileniate_solkusten_autonomy
         icon = GFX_focus_BRA_repeale_national_security_law
         x = 1
@@ -3797,19 +3826,6 @@ focus_tree = {
                 remove_idea = SWE_the_quidingite_constitution
                 add_idea = SWE_the_century_constitution
             }
-        }
-    }
-
-    focus = {
-        id = SWE_future_of_the_rights_league
-        icon = GFX_goal_PB_GER_Europe_Autonomy
-        x = 4
-        y = 1
-        cost = 10
-        prerequisite = { focus = SWE_inferno }
-        relative_position_id = SWE_inferno
-        search_filters = { FOCUS_FILTER_POLITICAL }
-        completion_reward = {
         }
     }
 
@@ -5348,8 +5364,8 @@ focus_tree = {
     focus = {
         id = SWE_mother_natures_matricidal_son
         icon = GFX_INS_deploy_the_militia
-        x = 8
-        y = 18
+        x = 13
+        y = 15
     
         cost = 14
 
@@ -7688,8 +7704,8 @@ focus_tree = {
         focus = {
             id = SWE_mannerheim_coup
             icon = GFX_focus_NOR_approach_kretsen
-            x = -7
-            y = 18
+            x = 13
+            y = 23
         
             cost = 14
 
@@ -8851,6 +8867,9 @@ focus_tree = {
             cost = 5
 
             completion_reward = {
+                ENG = {
+                country_event = { id = germany.152 days = 1 } 
+                }
             }
         }
 
@@ -8893,7 +8912,6 @@ focus_tree = {
             }
         }
 
-        ### CENTER: Price Controls ###
         focus = {
             id = SWE_emergency_tariffs
             icon = GFX_goal_unknown
@@ -8907,7 +8925,6 @@ focus_tree = {
             }
         }
 
-        ### CENTER-RIGHT: Prostrate the Concert of Europe ###
         focus = {
             id = SWE_prostrate_concert
             icon = GFX_goal_unknown

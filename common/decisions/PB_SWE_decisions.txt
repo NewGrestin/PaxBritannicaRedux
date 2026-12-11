@@ -1725,48 +1725,7 @@ PB_SWE_election_category = {
 		days_mission_timeout = 40
 
 		timeout_effect = {
-			hidden_effect = {
-				if = {
-					limit = {
-						OR = {
-							check_variable = { SWE_cabinet_policy_support < 1 }
-							check_variable = { SWE_opposition_concessions > 3 }
-						}
-						has_completed_focus = SWE_occupy_the_mines
-						has_completed_focus = SWE_prioritize_non_interference
-						has_country_flag = SWE_krueger_deal
-						has_character = SWE_vasily_levonen
-					}
-					country_event = sweden.23 # LUDDITES
-				}
-				else_if = {
-					# Coalition holds (support above 0) AND the opposition is satisfied (support <= concessions)
-					limit = {
-						check_variable = { SWE_opposition_concessions > 0 }
-						check_variable = {
-							var = SWE_cabinet_policy_support
-							value = SWE_opposition_concessions
-							compare = greater_than_or_equals
-						}
-					}
-					set_country_flag = SWE_cc
-					country_event = sweden.16 # coalition survives
-				}
-				else_if = {
-					limit = {
-						check_variable = { SWE_economic_credits < 4 }
-					}
-					set_country_flag = SWE_nc
-					country_event = sweden.15 # coalition dies
-				}
-				else = {
-					country_event = sweden.15 # coalition dies
-					country_event = { id = sweden.14 days = 30 } # AFARS path
-				}
-				country_event = sweden_bills.15
-				country_event = { id = sweden_bills.16 days = 9 }
-				activate_mission = SWE_snap_elections
-			}
+			
 		}
 	}
 	SWE_snap_elections = { 
@@ -5088,7 +5047,7 @@ SWE_automation_crisis = {
 				exists = yes
 				is_subject_of = ROOT
 			}
-			check_variable = { SWE_solkusten_export_count < 7 }
+			check_variable = { SWE_solkusten_export_count < 4 }
 		}
 
 		selectable_mission = no
@@ -6017,5 +5976,302 @@ PB_SWE_civic_coalition = {
 			hidden_effect = { SWE_reform_clamp_and_check = yes }
 		}
 		ai_will_do = { base = 1 }
+	}
+}
+SWE_european_decision_category = {
+	SWE_integrate_invite = {
+		icon = generic_agreement
+
+		targets_dynamic = yes
+
+		target_root_trigger = {
+			original_tag = SWE
+			has_completed_focus = SWE_europes_constitution_twentieth_century
+		}
+
+		target_trigger = {
+			FROM = {
+				exists = yes
+				NOT = { tag = ROOT }
+				is_subject = no
+				is_valid_peace_target = yes
+				NOT = { has_war_with = ROOT }
+				capital_scope = { is_on_continent = europe }
+				NOT = { tag = ENG }
+				NOT = {
+					OR = {
+						has_idea = SWE_european_kretts_community_1
+						has_idea = SWE_european_kretts_community_2
+						has_idea = SWE_european_kretts_community_3
+					}
+				}
+			}
+			NOT = { has_war_with = FROM }
+			OR = {
+				is_neighbor_of = FROM
+				any_allied_country = { is_neighbor_of = FROM }
+				any_subject_country = { is_neighbor_of = FROM }
+				any_country = {
+					OR = {
+						has_idea = SWE_european_kretts_community_1
+						has_idea = SWE_european_kretts_community_2
+						has_idea = SWE_european_kretts_community_3
+					}
+					is_neighbor_of = FROM
+				}
+			}
+		}
+
+		available = {
+			FROM = {
+				NOT = { has_country_flag = SWE_recent_demand_received }
+			}
+		}
+
+		visible = {
+			FROM = { exists = yes }
+		}
+
+		cost = 20
+		days_remove = 1
+		fire_only_once = yes
+		cancel_if_not_visible = yes
+
+		complete_effect = {
+			FROM = {
+				set_country_flag = { flag = SWE_recent_demand_received days = 180 value = 1 }
+			}
+		}
+
+		cancel_effect = {
+			FROM = { clr_country_flag = SWE_recent_demand_received }
+		}
+
+		remove_effect = {
+			FROM = {
+				country_event = { id = sweden_europe.1 days = 1 }
+			}
+		}
+
+		ai_will_do = {
+			factor = 10
+			modifier = {
+				factor = 0
+				surrender_progress > 0.05
+			}
+		}
+
+		fixed_random_seed = no
+
+		highlight_states = {
+			highlight_states_trigger = {
+				is_owned_by = FROM
+			}
+		}
+	}
+	SWE_integrate_annex = {
+		icon = generic_agreement
+		targets_dynamic = yes
+
+		target_root_trigger = {
+			original_tag = SWE
+			has_completed_focus = SWE_europes_constitution_twentieth_century
+		}
+
+		target_trigger = {
+			FROM = {
+				exists = yes
+				has_idea = SWE_european_kretts_community_3
+				is_subject_of = ROOT
+			}
+		}
+
+		available = { always = yes }
+		visible = { FROM = { exists = yes } }
+
+		cost = 100
+		days_remove = 30
+		fire_only_once = yes
+		cancel_if_not_visible = yes
+
+		remove_effect = {
+			FROM = {
+				every_state = {
+					limit = {
+						OR = {
+							is_core_of = PREV
+							is_claimed_by = PREV
+						}
+					}
+					if = { limit = { is_core_of = PREV } add_core_of = ROOT }
+					else = { add_claim_by = ROOT}
+				}
+
+				remove_ideas = SWE_european_kretts_community_3
+			}
+			annex_country = { target = FROM transfer_troops = yes }
+			if = {
+				limit = {
+					NOT = { ROOT = { has_cosmetic_flag = SWE_krett_europe } }
+					FROM = {
+						capital_scope = {
+							is_on_continent = europe
+							NOT = {
+								OR = {
+									tag = FIN
+									tag = NOR
+									tag = EST
+									tag = BAL
+									tag = LIT
+									tag = SCH
+									tag = DEN
+								}
+							}
+						}
+					}
+				}
+				set_cosmetic_tag = SWE_krett_europe
+			}
+		}
+
+		ai_will_do = { factor = 2 }
+	}
+
+	SWE_integrate_level_2 = {
+		icon = generic_agreement
+		targets_dynamic = yes
+
+		target_root_trigger = {
+			original_tag = SWE
+			has_completed_focus = SWE_europes_constitution_twentieth_century
+		}
+
+		target_trigger = {
+			FROM = {
+				exists = yes
+				has_idea = SWE_european_kretts_community_1
+				#has_opinion = { target = ROOT value > 50 }
+			}
+			NOT = { has_war_with = FROM }
+		}
+
+		available = { always = yes }
+		visible = { FROM = { exists = yes } }
+
+		cost = 40
+		fire_only_once = yes
+		cancel_if_not_visible = yes
+
+		complete_effect = {
+			FROM = {
+				remove_ideas = SWE_european_kretts_community_1
+				add_ideas = SWE_european_kretts_community_2
+			}
+		}
+
+		ai_will_do = { factor = 5 }
+	}
+
+	SWE_integrate_level_3 = {
+		icon = generic_agreement
+		targets_dynamic = yes
+
+		target_root_trigger = {
+			original_tag = SWE
+			has_completed_focus = SWE_europes_constitution_twentieth_century
+		}
+
+		target_trigger = {
+			FROM = {
+				exists = yes
+				has_idea = SWE_european_kretts_community_2
+				is_subject = no
+				#has_opinion = { target = ROOT value > 75 }
+			}
+			NOT = { has_war_with = FROM }
+		}
+
+		available = { always = yes }
+		visible = { FROM = { exists = yes } }
+
+		cost = 75
+		fire_only_once = yes
+		cancel_if_not_visible = yes
+
+		complete_effect = {
+			FROM = {
+				remove_ideas = SWE_european_kretts_community_2
+				add_ideas = SWE_european_kretts_community_3
+			}
+			puppet = {
+				target = FROM
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+
+		ai_will_do = { factor = 3 }
+	}
+
+	SWE_member_seek_level_2 = {
+		icon = generic_agreement
+
+		visible = {
+			NOT = { original_tag = SWE }
+			has_idea = SWE_european_kretts_community_1
+		}
+
+		available = {
+			NOT = { has_war_with = SWE }
+			SWE = { exists = yes }
+		}
+
+		cost = 30
+		fire_only_once = yes
+
+		complete_effect = {
+			remove_ideas = SWE_european_kretts_community_1
+			add_ideas = SWE_european_kretts_community_2
+			SWE = { country_event = { id = sweden_europe.4 } }
+		}
+
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 3 has_government = ss }
+			modifier = { factor = 3 has_opinion = { target = SWE value > 60 } }
+			modifier = { factor = 0 has_opinion = { target = SWE value < 20 } }
+		}
+	}
+
+	SWE_member_seek_level_3 = {
+		icon = generic_agreement
+
+		visible = {
+			NOT = { original_tag = SWE }
+			has_idea = SWE_european_kretts_community_2
+		}
+
+		available = {
+			NOT = { has_war_with = SWE }
+			is_subject = no
+			SWE = { exists = yes }
+		}
+
+		cost = 60
+		fire_only_once = yes
+
+		complete_effect = {
+			remove_ideas = SWE_european_kretts_community_2
+			add_ideas = SWE_european_kretts_community_3
+			SWE = { puppet = ROOT }
+			SWE = { country_event = { id = sweden_europe.5 } }
+		}
+
+		ai_will_do = {
+			factor = 0.5
+			modifier = { factor = 3 has_government = ss }
+			modifier = { factor = 3 has_opinion = { target = SWE value > 75 } }
+			modifier = { factor = 0 has_opinion = { target = SWE value < 40 } }
+		}
 	}
 }
