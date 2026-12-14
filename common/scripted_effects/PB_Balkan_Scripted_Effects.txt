@@ -275,10 +275,11 @@ GBW_Danubian_Entente_Victory = {
 			every_owned_state = { 
 				limit = { 
 					OR = { 
-						state = 1043
 						state = 731
 						state = 184
 						state = 821
+						state = 1613
+						state = 1612
 					}
 				}
 				if = { 
@@ -348,26 +349,51 @@ GBW_Danubian_Entente_Victory = {
 			}
 			white_peace_with_PREV = yes
 		}
+		
 		if = { 
 			limit = { 
 				has_global_flag = PB_GBW_Bulgaria_Defeated
 			}
-			HUN = { 
-				set_autonomy = {
-					target = MOL
-					autonomous_state = autonomy_PB_Sister_Republic
-					freedom_level = 0.50
+			if = {
+				limit = {
+					has_global_flag = Hungary_is_red
 				}
-			}
-			every_owned_state = {
-				limit = { 
-					OR = { 
-						state = 77
+				HUN = { 
+					set_autonomy = {
+						target = MOL
+						autonomous_state = autonomy_PB_Sister_Republic
+						freedom_level = 0.50
 					}
 				}
-				transfer_state_to = BUL
+				every_owned_state = {
+					limit = { 
+						OR = { 
+							state = 77
+						}
+					}
+					transfer_state_to = BUL
+				}
 			}
+			else = {
+				HWA = { 
+					set_autonomy = {
+						target = MOL
+						autonomous_state = autonomy_PB_Occupied_State
+						freedom_level = 0.50
+					}
+				}
+				every_owned_state = {
+					limit = { 
+						OR = { 
+							state = 77
+						}
+					}
+					transfer_state_to = BUL
+				}
+			}
+			country_event = { id = balkwar.34 days = 3}
 		}
+		
 		if = { 
 			limit = { 
 				NOT = { 
@@ -383,11 +409,24 @@ GBW_Danubian_Entente_Victory = {
 				limit = { is_claim_or_core_of_PREVPREV = yes }
 				transfer_state_to = ALB
 			}
+		}
+	}
+	GBW_end_all_wars = yes #make sure peace actually occurs
+}
+GBW_end_all_wars = { # scripted effect
+	every_country = {
+		limit = { GBW_is_participant = yes }
+		GBW_exit_faction = yes
+	}
+	every_country = {
+		limit = { GBW_is_participant = yes }
+		every_enemy_country = {
+			limit = { GBW_is_participant = yes }
 			white_peace_with_PREV = yes
-			
 		}
 	}
 }
+
 GBW_HWA_victory = { 
 	HUN = { 
 		every_core_state = { 
@@ -558,6 +597,75 @@ GBW_moldova_invades_bulgaria_and_romania = {
 		declare_war_on = {
 			target = ROM
 			type = annex_everything
+		}
+	}
+}
+GBW_resolve_dacia_occupation = {
+	if = { # Dacia united, given to Bulgaria
+		limit = {
+			has_global_flag = GBW_dacia_kept
+			has_global_flag = GBW_dacia_to_BUL
+		}
+		BUL = {
+			annex_country = { 
+				target = MOL
+				transfer_troops = yes
+			}
+		}
+	}
+	else_if = { # Dacia united, kept by hungary
+		limit = { has_global_flag = GBW_dacia_kept }
+		annex_country = { 
+			target = MOL
+			transfer_troops = yes
+		}
+	}
+	else_if = { # split
+		limit = { has_global_flag = GBW_dacia_split }
+
+		MOL = { drop_cosmetic_tag = yes } 
+
+		if = { # Hungary's share to Bulgaria
+			limit = { has_global_flag = GBW_dacia_to_BUL }
+			MOL ={
+				every_owned_state = {
+					limit = {
+						is_wallachia = yes
+					}
+					transfer_state_to = BUL
+				}
+			}
+		}
+		else = {
+			MOL ={
+				every_owned_state = {
+					limit = {
+						is_wallachia = yes
+					}
+					transfer_state_to = ROM
+				}
+			}
+			if = {
+				limit = {
+					has_global_flag = Hungary_is_red
+				}
+				HUN = { 
+					set_autonomy = {
+						target = ROM
+						autonomous_state = autonomy_PB_Sister_Republic
+						freedom_level = 0.50
+					}
+				}
+			}
+			else = {
+				HWA = { 
+					set_autonomy = {
+						target = ROM
+						autonomous_state = autonomy_PB_Constituent_Kingdom
+						freedom_level = 0.50
+					}
+				}
+			}
 		}
 	}
 }
