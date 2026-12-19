@@ -1,0 +1,57 @@
+MUG_update_health = {
+	custom_effect_tooltip = MUG_update_health_tt
+	set_variable = {
+		MUG_health_display = MUG_health
+	}
+	if = {
+		limit = {
+			NOT = { has_country_flag = MUG_death_event_fired }
+			check_variable = { MUG_health < 1 }
+		}
+		set_country_flag = MUG_death_event_fired
+
+		# if youve already secured succession dont care about any of the other outcomes
+		if = {
+			limit = { mughal_succession_secured = yes }
+			country_event = { id = mughal.6 }
+		}
+		else = {
+			# lead of Sikander over the court (negative = court ahead)
+			set_temp_variable = { MUG_power_diff = MUG_sikander_power }
+			subtract_from_temp_variable = { MUG_power_diff = MUG_court_power }
+
+			# Both sides below 50
+			if = {
+				limit = {
+					check_variable = { MUG_sikander_power < 50 }
+					check_variable = { MUG_court_power < 50 }
+				}
+				if = {
+					limit = { check_variable = { MUG_power_diff > 4 } }
+					country_event = { id = mughal.2 }	# Sikander prevails
+				}
+				else_if = {
+					limit = { check_variable = { MUG_power_diff < -4 } }
+					country_event = { id = mughal.3 }	# Court prevails
+				}
+				else = {
+					country_event = { id = mughal.4 }	# Deadlock
+				}
+			}
+
+			else = {
+				if = {
+					limit = { check_variable = { MUG_power_diff > 4 } }
+					country_event = { id = mughal.5 }	# 50+ and Sikander has the lead
+				}
+				else_if = {
+					limit = { check_variable = { MUG_power_diff < -4 } }
+					country_event = { id = mughal.7 }	# 50+ and the Court has the lead
+				}
+				else = {
+					country_event = { id = mughal.4 }	# Deadlock
+				}
+			}
+		}
+	}
+}

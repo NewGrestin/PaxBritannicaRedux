@@ -1,0 +1,279 @@
+MUG_intrigue = {
+
+	MUG_recruit_war_college = {
+		icon = generic_military_mission
+		allowed = { always = no }
+		cost = 20
+		days_re_enable = 21
+		available = { has_country_flag = MUG_clock_active }
+		complete_effect = {
+			add_to_variable = {
+				var = MUG_sikander_power
+				value = 4
+				tooltip = MUG_sikander_power_tt
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MUG_drum_up_loyalty = {
+		icon = generic_political_actions
+		allowed = { always = no }
+		cost = 25
+		days_re_enable = 28
+		available = { has_country_flag = MUG_clock_active }
+		complete_effect = {
+			add_to_variable = {
+				var = MUG_sikander_power
+				value = 5
+				tooltip = MUG_sikander_power_tt
+			}
+			add_to_variable = {
+				var = MUG_court_power
+				value = -1
+				tooltip = MUG_court_power_tt
+			}
+			add_war_support = 0.03
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MUG_spread_out_army = {
+		icon = generic_army_support
+		allowed = { always = no }
+		cost = 30
+		fire_only_once = yes
+		available = { has_country_flag = MUG_clock_active }
+		complete_effect = {
+			add_to_variable = {
+				var = MUG_sikander_power
+				value = -8
+				tooltip = MUG_sikander_power_tt
+			}
+			add_political_power = 40
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MUG_recruit_police = {
+		icon = generic_police
+		allowed = { always = no }
+		cost = 25
+		fire_only_once = yes
+		available = { has_country_flag = MUG_clock_active }
+		complete_effect = {
+			add_to_variable = {
+				var = MUG_sikander_power
+				value = 4
+				tooltip = MUG_sikander_power_tt
+			}
+			add_to_variable = {
+				var = MUG_court_power
+				value = -2
+				tooltip = MUG_court_power_tt
+			}
+			set_country_flag = MUG_police_recruited
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MUG_relay_chamber_information = {
+		icon = generic_research
+		allowed = { always = no }
+		cost = 15
+		days_re_enable = 14
+		available = { has_country_flag = MUG_clock_active }
+		complete_effect = {
+			MUG_update_health = yes
+			add_to_variable = {
+				var = MUG_sikander_power
+				value = -4
+				tooltip = MUG_sikander_power_tt
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MUG_forge_padishahs_seal = {
+		icon = generic_political_actions
+		allowed = { always = no }
+		cost = 50
+		fire_only_once = yes
+		available = { has_country_flag = MUG_clock_active }
+		complete_effect = {
+			custom_effect_tooltip = MUG_forge_padishahs_seal_warning_tt
+			hidden_effect = {
+				if = {
+					limit = { check_variable = { MUG_health > 40 } }
+					set_country_flag = MUG_seal_backfired
+					add_to_variable = { MUG_sikander_power = -10 }
+					add_to_variable = { MUG_court_power = 8 }
+				}
+				else = {
+					set_country_flag = MUG_seal_forged
+					add_to_variable = { MUG_sikander_power = 3 }
+					activate_targeted_decision = {
+						target = THIS
+						decision = MUG_project_authority
+					}
+					activate_targeted_decision = {
+						target = THIS
+						decision = MUG_sideline_ulama
+					}
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MUG_project_authority = {
+		icon = generic_political_actions
+		allowed = { always = no }
+		cost = 30
+		days_re_enable = 21
+		available = { has_country_flag = MUG_seal_forged }
+		complete_effect = {
+			add_to_variable = {
+				var = MUG_sikander_power
+				value = 6
+				tooltip = MUG_sikander_power_tt
+			}
+			add_to_variable = {
+				var = MUG_court_power
+				value = -3
+				tooltip = MUG_court_power_tt
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	MUG_sideline_ulama = {
+		icon = generic_political_actions
+		allowed = { always = no }
+		cost = 40
+		fire_only_once = yes
+		available = { has_country_flag = MUG_seal_forged }
+		complete_effect = {
+			add_to_variable = {
+				var = MUG_sikander_power
+				value = -3
+				tooltip = MUG_sikander_power_tt
+			}
+			add_political_power = 40
+			set_country_flag = MUG_ulama_sidelined
+		}
+		ai_will_do = { factor = 0 }
+	}
+}
+economy_decisions = {
+	
+
+	MUG_fortify_kangra_nepal = {
+		icon = generic_construction
+
+		allowed = { always = no }
+
+		available = {
+			num_of_civilian_factories_available_for_projects > 0
+			NOT = { has_country_flag = MUG_building_fortress }
+			controls_state = 1100
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 1100 }
+		}
+
+		fire_only_once = yes
+		days_remove = 70
+
+		modifier = {
+			civilian_factory_use = 1
+		}
+
+		complete_effect = {
+			set_country_flag = MUG_building_fortress
+		}
+
+		remove_effect = {
+			clr_country_flag = MUG_building_fortress
+			1100 = {
+				add_building_construction = {
+					type = bunker
+					province = {
+						all_provinces = yes
+						limit_to_border_country = NEP
+					}
+					level = 1
+					instant_build = yes
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						has_completed_focus = MUG_wind_turned_1
+						has_completed_focus = MUG_young_padishahs_council
+					}
+				}
+				if = {
+					limit = {
+						has_completed_focus = MUG_wind_turned_1
+					}
+					add_to_variable = {
+						var = MUG_court_power
+						value = 7
+						tooltip = MUG_court_power_tt
+					}
+				}
+				else = {
+					add_to_variable = {
+						var = MUG_sikander_power
+						value = 7
+						tooltip = MUG_sikander_power_tt
+					}
+				}
+			}
+		}
+	}
+
+	MUG_fortify_kangra_skh = {
+		icon = generic_construction
+
+		allowed = { always = no }
+
+		available = {
+			num_of_civilian_factories_available_for_projects > 0
+			NOT = { has_country_flag = MUG_building_fortress }
+			controls_state = 1100
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 1100 }
+		}
+
+		fire_only_once = yes
+		days_remove = 70
+
+		modifier = {
+			civilian_factory_use = 1
+		}
+
+		complete_effect = {
+			set_country_flag = MUG_building_fortress
+		}
+
+		remove_effect = {
+			clr_country_flag = MUG_building_fortress
+			1100 = {
+				add_building_construction = {
+					type = bunker
+					province = {
+						all_provinces = yes
+						limit_to_border_country = SKH
+					}
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+	}
+}
