@@ -1,86 +1,144 @@
-
+SNA_POL_strongholds_large = {
+	set_province_controller = 3544
+	set_province_controller = 3458
+	set_province_controller = 6416
+	set_province_controller = 9508
+	set_province_controller = 3586
+	set_province_controller = 3559
+	set_province_controller = 11399
+	set_province_controller = 11385
+	set_province_controller = 466
+	set_province_controller = 506
+	set_province_controller = 9427
+	set_province_controller = 6460
+	set_province_controller = 3434
+	set_province_controller = 536
+	set_province_controller = 9558
+}
+ 
+SNA_POL_strongholds_small = {
+	set_province_controller = 3544
+	set_province_controller = 3458
+	set_province_controller = 6416
+	set_province_controller = 3586
+	set_province_controller = 3559
+	set_province_controller = 11385
+	set_province_controller = 466
+}
+ 
+SNA_UKR_strongholds_full = {
+	set_province_controller = 15614
+	set_province_controller = 525
+	set_province_controller = 488
+	set_province_controller = 6478
+	set_province_controller = 11670
+	set_province_controller = 11561
+	set_province_controller = 11437
+	set_province_controller = 9262
+	set_province_controller = 3455
+	set_province_controller = 11425
+	set_province_controller = 502
+	set_province_controller = 588
+	set_province_controller = 11700
+	set_province_controller = 15616
+	set_province_controller = 9568
+	set_province_controller = 11514
+	set_province_controller = 9491
+	set_province_controller = 9543
+	set_province_controller = 418
+	set_province_controller = 472
+}
+ 
+SNA_UKR_strongholds_short = {
+	set_province_controller = 15614
+	set_province_controller = 525
+	set_province_controller = 488
+	set_province_controller = 6478
+	set_province_controller = 11670
+	set_province_controller = 11561
+	set_province_controller = 11437
+	set_province_controller = 9262
+	set_province_controller = 3455
+	set_province_controller = 11425
+	set_province_controller = 502
+	set_province_controller = 588
+	set_province_controller = 11700
+	set_province_controller = 15616
+	set_province_controller = 9568
+	set_province_controller = 11514
+	set_province_controller = 9491
+	set_province_controller = 9543
+}
+ 
+SNA_BAL_strongholds = {
+	set_province_controller = 15642
+	set_province_controller = 11498
+	set_province_controller = 11127
+	set_province_controller = 9340
+	set_province_controller = 9262
+	set_province_controller = 9499
+	set_province_controller = 6376
+	set_province_controller = 3320
+	set_province_controller = 3296
+	set_province_controller = 265
+	set_province_controller = 308
+	set_province_controller = 11291
+	set_province_controller = 6296
+	set_province_controller = 83
+	set_province_controller = 946
+	set_province_controller = 3152
+	set_province_controller = 3298
+	set_province_controller = 3354
+}
+ 
 SNA_POL_outcome = {
-	RUS = {
-		end_puppet = POL
-		remove_from_faction = POL
+	POL = {
+		create_dynamic_country = {
+			original_tag = POL
+			copy_tag = POL
+			transfer_state = 10
+			set_country_flag = SNA_POL_rebel_tag
+		}
 	}
-	POL = { 
-		add_ideas = { 
-			PB_SNA_Rebellion
-		}
-		every_enemy_country = {
-			limit = {
-				is_valid_peace_target = yes
-				NOT = { 
-					tag = RUS
-					is_ally_with = RUS
-				}
-			}
-			white_peace_with_PREV = yes
-		}
+	random_country = {
+		limit = { has_country_flag = SNA_POL_rebel_tag }
+		save_global_event_target_as = SNA_POL_rebels
+	}
+ 
+	event_target:SNA_POL_rebels = {
+		add_ideas = { PB_SNA_Rebellion }
 		declare_war_on = {
 			target = RUS
 			type = annex_everything
 		}
-	}
-	if = { 
-		limit = { 
-			PGA = { 
-				is_subject_of = RUS
-			}
+		declare_war_on = {
+			target = POL
+			type = annex_everything
 		}
-		POL = { 
+	}
+	if = {
+		limit = {
+			PGA = { is_subject_of = RUS }
+		}
+		event_target:SNA_POL_rebels = {
 			declare_war_on = {
 				target = PGA
 				type = annex_everything
 			}
 		}
 	}
+ 
 	if = {
-		
 		limit = {
 			RUS = {
-					OR = {
-						check_variable = { RUS_Polish_Resistance_Power > 80 }
-						check_variable = { RUS_Polish_Resistance_Power = 80 }
-					}
+				NOT = { check_variable = { RUS_Polish_Resistance_Power < 80 } }
 				NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
 			}
 		}
-		
-		POL = {
-			every_owned_state = { 
-				if = { 
-					limit = { 
-						NOT = { state = 10 }
-					}
-					set_state_controller_to = RUS
-					add_resistance = 70
-				}
-			}
-			drop_cosmetic_tag = yes
-			set_province_controller = 3544
-			set_province_controller =	3458
-			set_province_controller =	6416
-			set_province_controller =	9508
-			set_province_controller =	3586
-			set_province_controller =	3559
-			set_province_controller =	11399
-			set_province_controller =	11385
-			set_province_controller =	466
-			set_province_controller =	506
-			set_province_controller =	9427
-			set_province_controller =	6460
-			set_province_controller =	3434
-			set_province_controller =	536
-			set_province_controller =	9558
-			delete_unit = {}
+		event_target:SNA_POL_rebels = {
+			SNA_POL_strongholds_large = yes
 			if = {
-				limit = {
-					RUS = {
-						is_ai = yes
-					}
-				}
+				limit = { RUS = { is_ai = yes } }
 				load_oob = SNA_POL_Medium
 			}
 			else = {
@@ -88,45 +146,18 @@ SNA_POL_outcome = {
 			}
 		}
 	}
+
 	else_if = {
 		limit = {
 			RUS = {
-				OR = {
-					AND = {
-						check_variable = { RUS_Polish_Resistance_Power < 80 }
-						check_variable = { RUS_Polish_Resistance_Power > 50 }
-					}
-					check_variable = { RUS_Polish_Resistance_Power = 50 }
-				}
+				NOT = { check_variable = { RUS_Polish_Resistance_Power < 50 } }
 				NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
 			}
 		}
-		POL = {
-			every_owned_state = { 
-				if = { 
-					limit = { 
-						NOT = { state = 10 }
-					}
-					set_state_controller_to = RUS
-					add_resistance = 70
-				}
-			}
-			drop_cosmetic_tag = yes
-			set_province_controller = 3544
-			set_province_controller = 3458
-			set_province_controller = 6416
-			set_province_controller = 3586
-			set_province_controller = 3559
-			set_province_controller = 11385
-			set_province_controller = 466
-
-			delete_unit = {}
+		event_target:SNA_POL_rebels = {
+			SNA_POL_strongholds_small = yes
 			if = {
-				limit = {
-					RUS = {
-						is_ai = yes
-					}
-				}
+				limit = { RUS = { is_ai = yes } }
 				load_oob = SNA_POL_Small
 			}
 			else = {
@@ -134,6 +165,7 @@ SNA_POL_outcome = {
 			}
 		}
 	}
+
 	else_if = {
 		limit = {
 			RUS = {
@@ -141,46 +173,29 @@ SNA_POL_outcome = {
 				NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
 			}
 		}
-		POL = {
-			drop_cosmetic_tag = yes
-			every_owned_state = { 
-				if = { 
-					limit = { 
-						NOT = { state = 10 }
-					}
-					set_state_controller_to = RUS
-					add_resistance = 70
-				}
-			}
-			set_province_controller = 3544
-			set_province_controller = 3458
-			set_province_controller = 6416
-			set_province_controller = 3586
-			set_province_controller = 3559
-			set_province_controller = 11385
-			set_province_controller = 466
-			delete_unit = {}
+		event_target:SNA_POL_rebels = {
+			SNA_POL_strongholds_small = yes
 			load_oob = SNA_POL_Small
 		}
 	}
 }
-
+ 
 SNA_UKR_outcome = {
-	RUS = { 
-		every_owned_state = { 
-			limit = { 
+	RUS = {
+		every_owned_state = {
+			limit = {
 				is_ukraine = yes
 			}
 			set_state_owner_to = UKR
 		}
-
+ 
 		declare_war_on = {
 			target = UKR
 			type = annex_everything
 		}
 	}
-	UKR = { 
-		add_ideas = { 
+	UKR = {
+		add_ideas = {
 			PB_SNA_Rebellion
 		}
 	}
@@ -195,37 +210,18 @@ SNA_UKR_outcome = {
 			}
 		}
 		UKR = {
-			every_owned_state = { 
-				limit = { 
-					NOT = { 
+			every_owned_state = {
+				limit = {
+					NOT = {
 						state = 201
-						state = 202 
+						state = 202
 						state = 458
 					}
 				}
 				set_state_controller_to = RUS
 				add_resistance = 70
 			}
-			set_province_controller = 15614
-			set_province_controller = 525
-			set_province_controller = 488
-			set_province_controller = 6478
-			set_province_controller = 11670
-			set_province_controller = 11561
-			set_province_controller = 11437
-			set_province_controller = 9262
-			set_province_controller = 3455
-			set_province_controller = 11425
-			set_province_controller = 502
-			set_province_controller = 588
-			set_province_controller = 11700
-			set_province_controller = 15616
-			set_province_controller = 9568
-			set_province_controller = 11514
-			set_province_controller = 9491
-			set_province_controller = 9543
-			set_province_controller = 418
-			set_province_controller = 472
+			SNA_UKR_strongholds_full = yes
 			delete_unit = {}
 			if = {
 				limit = {
@@ -254,12 +250,12 @@ SNA_UKR_outcome = {
 			}
 		}
 		UKR = {
-			every_owned_state = { 
-				if = { 
-					limit = { 
-						NOT = { 
+			every_owned_state = {
+				if = {
+					limit = {
+						NOT = {
 							state = 201
-							state = 202 
+							state = 202
 							state = 458
 						}
 					}
@@ -267,26 +263,7 @@ SNA_UKR_outcome = {
 					add_resistance = 70
 				}
 			}
-			set_province_controller = 15614
-			set_province_controller = 525
-			set_province_controller = 488
-			set_province_controller = 6478
-			set_province_controller = 11670
-			set_province_controller = 11561
-			set_province_controller = 11437
-			set_province_controller = 9262
-			set_province_controller = 3455
-			set_province_controller = 11425
-			set_province_controller = 502
-			set_province_controller = 588
-			set_province_controller = 11700
-			set_province_controller = 15616
-			set_province_controller = 9568
-			set_province_controller = 11514
-			set_province_controller = 9491
-			set_province_controller = 9543
-			set_province_controller = 418
-			set_province_controller = 472
+			SNA_UKR_strongholds_full = yes
 			delete_unit = {}
 			if = {
 				limit = {
@@ -309,12 +286,12 @@ SNA_UKR_outcome = {
 			}
 		}
 		UKR = {
-			every_owned_state = { 
-				if = { 
-					limit = { 
-						NOT = { 
+			every_owned_state = {
+				if = {
+					limit = {
+						NOT = {
 							state = 201
-							state = 202 
+							state = 202
 							state = 458
 						}
 					}
@@ -322,103 +299,54 @@ SNA_UKR_outcome = {
 					add_resistance = 70
 				}
 			}
-			set_province_controller = 15614
-			set_province_controller = 525
-			set_province_controller = 488
-			set_province_controller = 6478
-			set_province_controller = 11670
-			set_province_controller = 11561
-			set_province_controller = 11437
-			set_province_controller = 9262
-			set_province_controller = 3455
-			set_province_controller = 11425
-			set_province_controller = 502
-			set_province_controller = 588
-			set_province_controller = 11700
-			set_province_controller = 15616
-			set_province_controller = 9568
-			set_province_controller = 11514
-			set_province_controller = 9491
-			set_province_controller = 9543
+			SNA_UKR_strongholds_short = yes
 			delete_unit = {}
 			load_oob = SNA_UKR_Small
 		}
 	}
 }
-
+ 
 SNA_BAL_outcome = {
-	RUS = {
-		end_puppet = BAL
-	}
-	BAL = { 
-		add_ideas = { 
-			PB_SNA_Rebellion
+	BAL = {
+		create_dynamic_country = {
+			original_tag = BAL
+			copy_tag = BAL
+			transfer_state = 12
+			set_country_flag = SNA_BAL_rebel_tag
 		}
-		leave_faction = yes
+	}
+	random_country = {
+		limit = { has_country_flag = SNA_BAL_rebel_tag }
+		save_global_event_target_as = SNA_BAL_rebels
+	}
+	13 = {
+		set_state_owner_to = event_target:SNA_BAL_rebels
+		set_state_controller_to = event_target:SNA_BAL_rebels
+	}
+ 
+	event_target:SNA_BAL_rebels = {
+		add_ideas = { PB_SNA_Rebellion }
 		declare_war_on = {
 			target = RUS
 			type = annex_everything
 		}
-		every_enemy_country = {
-			limit = {
-				is_valid_peace_target = yes
-				NOT = { 
-					tag = RUS
-					is_ally_with = RUS
-				}
-			}
-			white_peace_with_PREV = yes
+		declare_war_on = {
+			target = BAL
+			type = annex_everything
 		}
 	}
+ 
 	if = {
 		limit = {
 			RUS = {
-				OR = {
-					check_variable = { RUS_Baltic_Resistance_Power > 80 }
-					check_variable = { RUS_Baltic_Resistance_Power = 80 }
-				}
+				NOT = { check_variable = { RUS_Baltic_Resistance_Power < 80 } }
 				NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
 			}
 		}
-		BAL = {
-			every_owned_state = { 
-				if = { 
-					limit = { 
-						NOT = { 
-							state = 12 
-							state = 13
-						}
-					}
-					set_state_controller_to = RUS
-					add_resistance = 50
-				}
-			}
-			set_province_controller =	15642
-			set_province_controller =	11498
-			set_province_controller =	11127
-			set_province_controller =	9340
-			set_province_controller =	9262
-			set_province_controller =	9499
-			set_province_controller =	6376
-			set_province_controller =	3320
-			set_province_controller =	3296
-			set_province_controller =	265
-			set_province_controller =	308
-			set_province_controller =	11291
-			set_province_controller =	6296
-			set_province_controller =	83
-			set_province_controller =	946
-			set_province_controller =	3152
-			set_province_controller =	3298
-			set_province_controller =   3354
-			drop_cosmetic_tag = yes
-			delete_unit = {}
+		event_target:SNA_BAL_rebels = {
+			SNA_BAL_strongholds = yes
 			if = {
-				limit = {
-					RUS = {
-						is_ai = yes
-					}
-				}
+				limit = { RUS = { is_ai = yes } }
 				load_oob = SNA_BAL_Medium
 			}
 			else = {
@@ -426,55 +354,18 @@ SNA_BAL_outcome = {
 			}
 		}
 	}
+	
 	else_if = {
 		limit = {
 			RUS = {
-				OR = {
-					AND = {
-						check_variable = { RUS_Baltic_Resistance_Power < 80 }
-						check_variable = { RUS_Baltic_Resistance_Power > 50 }
-					}
-					check_variable = { RUS_Baltic_Resistance_Power = 50 }
-				}
+				NOT = { check_variable = { RUS_Baltic_Resistance_Power < 50 } }
 				NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
 			}
 		}
-		BAL = {
-			every_owned_state = { 
-				limit = { 
-					NOT = { 
-						state = 12 
-						state = 13
-					}
-				}
-				set_state_controller_to = RUS
-				add_resistance = 20
-			}
-			set_province_controller =	15642
-			set_province_controller =	11498
-			set_province_controller =	11127
-			set_province_controller =	9340
-			set_province_controller =	9262
-			set_province_controller =	9499
-			set_province_controller =	6376
-			set_province_controller =	3320
-			set_province_controller =	3296
-			set_province_controller =	265
-			set_province_controller =	308
-			set_province_controller =	11291
-			set_province_controller =	6296
-			set_province_controller =	83
-			set_province_controller =	946
-			set_province_controller =	3152
-			set_province_controller =	3298
-			set_province_controller =   3354
-			delete_unit = {}
+		event_target:SNA_BAL_rebels = {
+			SNA_BAL_strongholds = yes
 			if = {
-				limit = {
-					RUS = {
-						is_ai = yes
-					}
-				}
+				limit = { RUS = { is_ai = yes } }
 				load_oob = SNA_BAL_Small
 			}
 			else = {
@@ -482,6 +373,7 @@ SNA_BAL_outcome = {
 			}
 		}
 	}
+	
 	else_if = {
 		limit = {
 			RUS = {
@@ -489,58 +381,27 @@ SNA_BAL_outcome = {
 				NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
 			}
 		}
-		BAL = {
-			every_owned_state = { 
-				if = { 
-					limit = { 
-						NOT = { 
-							state = 12 
-							state = 13
-						}
-					}
-					set_state_controller_to = RUS
-					add_resistance = 10
-				}
-			}
-			set_province_controller =	15642
-			set_province_controller =	11498
-			set_province_controller =	11127
-			set_province_controller =	9340
-			set_province_controller =	9262
-			set_province_controller =	9499
-			set_province_controller =	6376
-			set_province_controller =	3320
-			set_province_controller =	3296
-			set_province_controller =	265
-			set_province_controller =	308
-			set_province_controller =	11291
-			set_province_controller =	6296
-			set_province_controller =	83
-			set_province_controller =	946
-			set_province_controller =	3152
-			set_province_controller =	3298
-			set_province_controller =   3354
-			delete_unit = {}
+		event_target:SNA_BAL_rebels = {
+			SNA_BAL_strongholds = yes
 			load_oob = SNA_BAL_Small
 		}
 	}
 }
-
+ 
 SNA_revolts_outcome = {
-
-	if = { 
-		limit = { 
-			RUS = { 
-				NOT = { 
+	if = {
+		limit = {
+			RUS = {
+				NOT = {
 					has_country_flag = RUS_OKH_Polish_Resistance_Destroyed
 				}
 			}
 		}
 		SNA_POL_outcome = yes
 	}
-	else_if = { 
-		limit = { 
-			RUS = { 
+	else_if = {
+		limit = {
+			RUS = {
 				has_country_flag = RUS_OKH_Polish_Resistance_Destroyed
 			}
 		}
@@ -554,19 +415,19 @@ SNA_revolts_outcome = {
 			add_compliance = 50
 		}
 	}
-	if = { 
-		limit = { 
-			RUS = { 
-				NOT = { 
+	if = {
+		limit = {
+			RUS = {
+				NOT = {
 					has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed
 				}
 			}
 		}
 		SNA_UKR_outcome = yes
 	}
-	else_if = { 
-		limit = { 
-			RUS = { 
+	else_if = {
+		limit = {
+			RUS = {
 				has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed
 			}
 		}
@@ -580,19 +441,19 @@ SNA_revolts_outcome = {
 			add_compliance = 50
 		}
 	}
-	if = { 
-		limit = { 
-			RUS = { 
-				NOT = { 
+	if = {
+		limit = {
+			RUS = {
+				NOT = {
 					has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed
 				}
 			}
 		}
 		SNA_BAL_outcome = yes
 	}
-	else_if = { 
-		limit = { 
-			RUS = { 
+	else_if = {
+		limit = {
+			RUS = {
 				has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed
 			}
 		}
@@ -606,9 +467,8 @@ SNA_revolts_outcome = {
 			add_compliance = 50
 		}
 	}
-	
 }
-
+ 
 SNA_POL_outcome_limited = {
 	if = {
 		limit = {
@@ -716,10 +576,9 @@ SNA_POL_outcome_limited = {
 			}
 			add_compliance = 50
 		}
-		
 	}
 }
-
+ 
 SNA_UKR_outcome_limited = {
 	if = {
 		limit = {
@@ -731,7 +590,6 @@ SNA_UKR_outcome_limited = {
 				NOT = { has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed }
 			}
 		}
-
 		every_state = {
 			limit = {
 				OR = {
@@ -818,12 +676,10 @@ SNA_UKR_outcome_limited = {
 			}
 			add_compliance = 50
 		}
-		
 	}
 }
-
+ 
 SNA_BAL_outcome_limited = {
-
 	if = {
 		limit = {
 			RUS = {
@@ -931,13 +787,10 @@ SNA_BAL_outcome_limited = {
 			}
 			add_compliance = 50
 		}
-		
 	}
-
 }
-
+ 
 SNA_FFI_outcome_limited = {
-
 	if = {
 		limit = {
 			RUS = {
@@ -1037,259 +890,230 @@ SNA_FFI_outcome_limited = {
 			}
 			add_compliance = 50
 		}
-		
 	}
-
 }
-
+ 
 SNA_revolts_outcome_limited = {
 	SNA_POL_outcome_limited = yes
 	SNA_UKR_outcome_limited = yes
 	SNA_BAL_outcome_limited = yes
 	SNA_FFI_outcome_limited = yes
 }
-
-
-
-### REVOLTS ### (we could probably randomize them?)
-### POLAND REVOLT ###
+ 
+### REVOLTS ###
 POL_revolt_small_AI_effect = {
-	division_template = {
-		name = "Milicja Ludowa"		
-	
-		regiments = {
-			militia = { x = 0 y = 0 }
-			militia = { x = 0 y = 1 }
-			militia = { x = 0 y = 2 }
-			militia = { x = 1 y = 0 }
-			militia = { x = 1 y = 1 }
-			militia = { x = 1 y = 2 }
+	event_target:SNA_POL_rebels = {
+		division_template = {
+			name = "Milicja Ludowa"
+			regiments = {
+				militia = { x = 0 y = 0 }
+				militia = { x = 0 y = 1 }
+				militia = { x = 0 y = 2 }
+				militia = { x = 1 y = 0 }
+				militia = { x = 1 y = 1 }
+				militia = { x = 1 y = 2 }
+			}
+			support = {
+				recon = { x = 0 y = 0 }
+			}
+			is_locked = yes
 		}
-		support = {
-			recon = { x = 0 y = 0 }
+		division_template = {
+			name = "Dywizja Piechoty"
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 0 y = 2 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 1 y = 2 }
+				infantry = { x = 2 y = 0 }
+				infantry = { x = 2 y = 1 }
+				infantry = { x = 2 y = 2 }
+			}
+			support = {
+				recon = { x = 0 y = 0 }
+			}
+			is_locked = yes
 		}
-		is_locked = yes
-	}
-	division_template = {
-		name = "Dywizja Piechoty"		
-	
-		regiments = {
-			infantry = { x = 0 y = 0 }
-			infantry = { x = 0 y = 1 }
-			infantry = { x = 0 y = 2 }
-			infantry = { x = 1 y = 0 }
-			infantry = { x = 1 y = 1 }
-			infantry = { x = 1 y = 2 }
-			infantry = { x = 2 y = 0 }
-			infantry = { x = 2 y = 1 }
-			infantry = { x = 2 y = 2 }
+		division_template = {
+			name = "Brygada Kawalerii"
+			regiments = {
+				cavalry = { x = 0 y = 0 }
+				cavalry = { x = 0 y = 1 }
+				cavalry = { x = 0 y = 2 }
+			}
+			support = {
+				recon = { x = 0 y = 0 }
+			}
+			is_locked = yes
 		}
-		support = {
-			recon = { x = 0 y = 0 }
+		division_template = {
+			name = "Brygada Zmotoryzowana"
+			regiments = {
+				motorized = { x = 0 y = 0 }
+				motorized = { x = 0 y = 1 }
+				motorized = { x = 0 y = 2 }
+			}
+			support = {
+				recon = { x = 0 y = 0 }
+			}
+			is_locked = yes
 		}
-		is_locked = yes
-	}
-	
-	division_template = {
-		name = "Brygada Kawalerii" 
-	
-		regiments = {
-			cavalry = { x = 0 y = 0 }
-			cavalry = { x = 0 y = 1 }
-			cavalry = { x = 0 y = 2 }
-		}
-		support = {
-			recon = { x = 0 y = 0 }     
-		}
-		is_locked = yes
-	}
-	
-	division_template = {
-		name = "Brygada Zmotoryzowana" 
-	
-		regiments = {
-			motorized = { x = 0 y = 0 }
-			motorized = { x = 0 y = 1 }
-			motorized = { x = 0 y = 2 }
-		}
-		support = {
-			recon = { x = 0 y = 0 }     
-		}
-		is_locked = yes
-	}
-	random_owned_controlled_state = {
-		limit = {
-			is_owned_and_controlled_by = POL
-		}
-		create_unit = {
-			division = "name = \"1. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 524
-		}
-		create_unit = {
-			division = "name = \"2. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 11558
-		}
-		create_unit = {
-			division = "name = \"3. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 584
-		}
-	
-		create_unit = {
-			division = "name = \"1. Dywizja Piechoty\" division_template = \"Dywizja Piechoty\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 3544
-		}
-		create_unit = {
-			division = "name = \"2. Dywizja Piechoty\" division_template = \"Dywizja Piechoty\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 402
-		}
-		create_unit = {
-			division = "name = \"1. Brygada Kawalerii\" division_template = \"Brygada Kawalerii\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 402
+		random_owned_controlled_state = {
+			create_unit = {
+				division = "name = \"1. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 524
+			}
+			create_unit = {
+				division = "name = \"2. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 11558
+			}
+			create_unit = {
+				division = "name = \"3. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 584
+			}
+			create_unit = {
+				division = "name = \"1. Dywizja Piechoty\" division_template = \"Dywizja Piechoty\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 3544
+			}
+			create_unit = {
+				division = "name = \"2. Dywizja Piechoty\" division_template = \"Dywizja Piechoty\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 402
+			}
+			create_unit = {
+				division = "name = \"1. Brygada Kawalerii\" division_template = \"Brygada Kawalerii\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 402
+			}
 		}
 	}
-	
-
 }
-
+ 
 POL_revolt_small_effect = {
 	POL_revolt_small_AI_effect = yes
-	random_owned_controlled_state = {
-		limit = {
-			is_owned_and_controlled_by = POL
-		}
-		create_unit = {
-			division = "name = \"4. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 467
-		}
-		create_unit = {
-			division = "name = \"5. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 12562
-		}
-	
-		create_unit = {
-			division = "name = \"3. Dywizja Piechoty\" division_template = \"Dywizja Piechoty\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 9508
+	event_target:SNA_POL_rebels = {
+		random_owned_controlled_state = {
+			create_unit = {
+				division = "name = \"4. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 467
+			}
+			create_unit = {
+				division = "name = \"5. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 12562
+			}
+			create_unit = {
+				division = "name = \"3. Dywizja Piechoty\" division_template = \"Dywizja Piechoty\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 9508
+			}
 		}
 	}
-	
 }
-
+ 
 POL_revolt_medium_AI_effect = {
 	POL_revolt_small_effect = yes
-	random_owned_controlled_state = {
-		limit = {
-			is_owned_and_controlled_by = POL
+	event_target:SNA_POL_rebels = {
+		random_owned_controlled_state = {
+			create_unit = {
+				division = "name = \"6. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 11515
+			}
+			create_unit = {
+				division = "name = \"2. Brygada Kawalerii\" division_template = \"Brygada Kawalerii\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 3497
+			}
 		}
-		create_unit = {
-			division = "name = \"6. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 11515
-		}
-		create_unit = {
-			division = "name = \"2. Brygada Kawalerii\" division_template = \"Brygada Kawalerii\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 3497
-		}
-
 	}
 }
+ 
 POL_revolt_medium_effect = {
 	POL_revolt_medium_AI_effect = yes
-	random_owned_controlled_state = {
-		limit = {
-			is_owned_and_controlled_by = POL
+	event_target:SNA_POL_rebels = {
+		random_owned_controlled_state = {
+			create_unit = {
+				division = "name = \"7. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 3458
+			}
+			create_unit = {
+				division = "name = \"8. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 6567
+			}
+			create_unit = {
+				division = "name = \"4. Dywizja Piechoty\" division_template = \"Dywizja Piechoty\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 3230
+			}
+			create_unit = {
+				division = "name = \"3. Brygada Kawalerii\" division_template = \"Brygada Kawalerii\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 9316
+			}
 		}
-		create_unit = {
-			division = "name = \"7. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 3458
-		}
-		create_unit = {
-			division = "name = \"8. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 6567
-		}
-		create_unit = {
-			division = "name = \"4. Dywizja Piechoty\" division_template = \"Dywizja Piechoty\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 3230
-		}
-		create_unit = {
-			division = "name = \"3. Brygada Kawalerii\" division_template = \"Brygada Kawalerii\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 9316
-		}
-
 	}
 }
-
+ 
 POL_revolt_big_AI_effect = {
 	POL_revolt_medium_effect = yes
-	random_owned_controlled_state = {
-		limit = {
-			is_owned_and_controlled_by = POL
+	event_target:SNA_POL_rebels = {
+		random_owned_controlled_state = {
+			create_unit = {
+				division = "name = \"9. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 11399
+			}
+			create_unit = {
+				division = "name = \"1. Brygada Zmotoryzowana\" division_template = \"Brygada Zmotoryzowana\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 9508
+			}
 		}
-		create_unit = {
-			division = "name = \"9. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 11399
-		}
-		create_unit = {
-			division = "name = \"1. Brygada Zmotoryzowana\" division_template = \"Brygada Zmotoryzowana\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 9508
-		}
-
 	}
-
 }
-
+ 
 POL_revolt_big_effect = {
 	POL_revolt_big_AI_effect = yes
-	random_owned_controlled_state = {
-		limit = {
-			is_owned_and_controlled_by = POL
+	event_target:SNA_POL_rebels = {
+		random_owned_controlled_state = {
+			create_unit = {
+				division = "name = \"10. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 6522
+			}
+			create_unit = {
+				division = "name = \"11. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 11466
+			}
+			create_unit = {
+				division = "name = \"5. Dywizja Piechoty\" division_template = \"Dywizja Piechoty\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 3458
+			}
+			create_unit = {
+				division = "name = \"4. Brygada Kawalerii\" division_template = \"Brygada Kawalerii\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 9427
+			}
 		}
-		create_unit = {
-			division = "name = \"10. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 6522
-		}
-		create_unit = {
-			division = "name = \"11. Oddział Milicji Ludowej\" division_template = \"Milicja Ludowa\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 11466
-		}
-		create_unit = {
-			division = "name = \"5. Dywizja Piechoty\" division_template = \"Dywizja Piechoty\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 3458
-		}
-		create_unit = {
-			division = "name = \"4. Brygada Kawalerii\" division_template = \"Brygada Kawalerii\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = POL
-			prioritize_location = 9427
-		}
-
 	}
-
 }
-
-### UKRAINE REVOLT ###
-
+ 
+### UKRAINE REVOLT (unchanged) ###
 UKR_revolt_small_AI_effect = {
 	division_template = {
-		name = "Vyzvolnyi Zahin"		
-	
+		name = "Vyzvolnyi Zahin"
 		regiments = {
 			militia = { x = 0 y = 0 }
 			militia = { x = 0 y = 1 }
@@ -1304,8 +1128,7 @@ UKR_revolt_small_AI_effect = {
 		is_locked = yes
 	}
 	division_template = {
-		name = "Pikhotna Dyvyziya"		
-	
+		name = "Pikhotna Dyvyziya"
 		regiments = {
 			infantry = { x = 0 y = 0 }
 			infantry = { x = 0 y = 1 }
@@ -1322,31 +1145,27 @@ UKR_revolt_small_AI_effect = {
 		}
 		is_locked = yes
 	}
-	
 	division_template = {
-		name = "Kavaleriyska Brygada" 
-	
+		name = "Kavaleriyska Brygada"
 		regiments = {
 			cavalry = { x = 0 y = 0 }
 			cavalry = { x = 0 y = 1 }
 			cavalry = { x = 0 y = 2 }
 		}
 		support = {
-			recon = { x = 0 y = 0 }     
+			recon = { x = 0 y = 0 }
 		}
 		is_locked = yes
 	}
-	
 	division_template = {
-		name = "Motoryzovana Brygada" 
-	
+		name = "Motoryzovana Brygada"
 		regiments = {
 			motorized = { x = 0 y = 0 }
 			motorized = { x = 0 y = 1 }
 			motorized = { x = 0 y = 2 }
 		}
 		support = {
-			recon = { x = 0 y = 0 }     
+			recon = { x = 0 y = 0 }
 		}
 		is_locked = yes
 	}
@@ -1385,10 +1204,8 @@ UKR_revolt_small_AI_effect = {
 			prioritize_location = 6508
 		}
 	}
-	
-
 }
-
+ 
 UKR_revolt_small_effect = {
 	UKR_revolt_small_AI_effect = yes
 	random_owned_controlled_state = {
@@ -1410,11 +1227,9 @@ UKR_revolt_small_effect = {
 			owner = UKR
 			prioritize_location = 3568
 		}
-
 	}
-	
 }
-
+ 
 UKR_revolt_medium_AI_effect = {
 	UKR_revolt_small_effect = yes
 	random_owned_controlled_state = {
@@ -1431,9 +1246,9 @@ UKR_revolt_medium_AI_effect = {
 			owner = UKR
 			prioritize_location = 11504
 		}
-
 	}
 }
+ 
 UKR_revolt_medium_effect = {
 	UKR_revolt_medium_AI_effect = yes
 	random_owned_controlled_state = {
@@ -1462,7 +1277,7 @@ UKR_revolt_medium_effect = {
 		}
 	}
 }
-
+ 
 UKR_revolt_big_AI_effect = {
 	UKR_revolt_medium_effect = yes
 	random_owned_controlled_state = {
@@ -1489,11 +1304,9 @@ UKR_revolt_big_AI_effect = {
 			owner = UKR
 			prioritize_location = 525
 		}
-
 	}
-
 }
-
+ 
 UKR_revolt_big_effect = {
 	UKR_revolt_big_AI_effect = yes
 	random_owned_controlled_state = {
@@ -1520,258 +1333,233 @@ UKR_revolt_big_effect = {
 			owner = UKR
 			prioritize_location = 6232
 		}
-
 	}
-
 }
-
-### BALTICS REVOLT ###
-
+ 
+### BALTICS REVOLT (spawns for the rebel dynamic tag) ###
 BAL_revolt_small_AI_effect = {
-	division_template = {
-		name = "Militia"		
-	
-		regiments = {
-			militia = { x = 0 y = 0 }
-			militia = { x = 0 y = 1 }
-			militia = { x = 0 y = 2 }
-			militia = { x = 1 y = 0 }
-			militia = { x = 1 y = 1 }
-			militia = { x = 1 y = 2 }
+	event_target:SNA_BAL_rebels = {
+		division_template = {
+			name = "Militia"
+			regiments = {
+				militia = { x = 0 y = 0 }
+				militia = { x = 0 y = 1 }
+				militia = { x = 0 y = 2 }
+				militia = { x = 1 y = 0 }
+				militia = { x = 1 y = 1 }
+				militia = { x = 1 y = 2 }
+			}
+			support = {
+				recon = { x = 0 y = 0 }
+			}
+			is_locked = yes
 		}
-		support = {
-			recon = { x = 0 y = 0 }
+		division_template = {
+			name = "Infantry"
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 0 y = 2 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 1 y = 2 }
+				infantry = { x = 2 y = 0 }
+				infantry = { x = 2 y = 1 }
+				infantry = { x = 2 y = 2 }
+			}
+			support = {
+				recon = { x = 0 y = 0 }
+			}
+			is_locked = yes
 		}
-		is_locked = yes
-	}
-	division_template = {
-		name = "Infantry"		
-	
-		regiments = {
-			infantry = { x = 0 y = 0 }
-			infantry = { x = 0 y = 1 }
-			infantry = { x = 0 y = 2 }
-			infantry = { x = 1 y = 0 }
-			infantry = { x = 1 y = 1 }
-			infantry = { x = 1 y = 2 }
-			infantry = { x = 2 y = 0 }
-			infantry = { x = 2 y = 1 }
-			infantry = { x = 2 y = 2 }
+		division_template = {
+			name = "Cavalry"
+			regiments = {
+				cavalry = { x = 0 y = 0 }
+				cavalry = { x = 0 y = 1 }
+				cavalry = { x = 0 y = 2 }
+			}
+			support = {
+				recon = { x = 0 y = 0 }
+			}
+			is_locked = yes
 		}
-		support = {
-			recon = { x = 0 y = 0 }
+		division_template = {
+			name = "Motorized"
+			regiments = {
+				motorized = { x = 0 y = 0 }
+				motorized = { x = 0 y = 1 }
+				motorized = { x = 0 y = 2 }
+			}
+			support = {
+				recon = { x = 0 y = 0 }
+			}
+			is_locked = yes
 		}
-		is_locked = yes
-	}
-	
-	division_template = {
-		name = "Cavalry" 
-	
-		regiments = {
-			cavalry = { x = 0 y = 0 }
-			cavalry = { x = 0 y = 1 }
-			cavalry = { x = 0 y = 2 }
-		}
-		support = {
-			recon = { x = 0 y = 0 }     
-		}
-		is_locked = yes
-	}
-	division_template = {
-		name = "Motorized" 
-	
-		regiments = {
-			motorized = { x = 0 y = 0 }
-			motorized = { x = 0 y = 1 }
-			motorized = { x = 0 y = 2 }
-		}
-		support = {
-			recon = { x = 0 y = 0 }     
-		}
-		is_locked = yes
-	}
-
-	random_owned_controlled_state = {
-		limit = {
-			is_owned_and_controlled_by = BAL
-		}
-		create_unit = {
-			division = "name = \"1. Milicijas Vieniba\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 9317
-		}
-		create_unit = {
-			division = "name = \"2. Milicijas Vieniba\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 9501
-		}
-		create_unit = {
-			division = "name = \"3. Milicijas Vieniba\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 7482
-		}
-		create_unit = {
-			division = "name = \"1. Kajnieku Divizija\" division_template = \"Infantry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 9340
-		}
-		create_unit = {
-			division = "name = \"1. Kavalerijas Brigade\" division_template = \"Cavalry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 222
+		random_owned_controlled_state = {
+			create_unit = {
+				division = "name = \"1. Milicijas Vieniba\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 9317
+			}
+			create_unit = {
+				division = "name = \"2. Milicijas Vieniba\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 9501
+			}
+			create_unit = {
+				division = "name = \"3. Milicijas Vieniba\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 7482
+			}
+			create_unit = {
+				division = "name = \"1. Kajnieku Divizija\" division_template = \"Infantry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 9340
+			}
+			create_unit = {
+				division = "name = \"1. Kavalerijas Brigade\" division_template = \"Cavalry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 222
+			}
 		}
 	}
-	
-
 }
-
+ 
 BAL_revolt_small_effect = {
 	BAL_revolt_small_AI_effect = yes
-	random_owned_controlled_state = {
-		limit = {
-			is_owned_and_controlled_by = BAL
-		}
-		create_unit = {
-			division = "name = \"4. Milicijas Vieniba\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 319
-		}
-		create_unit = {
-			division = "name = \"5. Milicijas Vieniba\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 9275
-		}
-		create_unit = {
-			division = "name = \"2. Kajnieku Divizija\" division_template = \"Infantry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 310
+	event_target:SNA_BAL_rebels = {
+		random_owned_controlled_state = {
+			create_unit = {
+				division = "name = \"4. Milicijas Vieniba\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 319
+			}
+			create_unit = {
+				division = "name = \"5. Milicijas Vieniba\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 9275
+			}
+			create_unit = {
+				division = "name = \"2. Kajnieku Divizija\" division_template = \"Infantry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 310
+			}
 		}
 	}
-	
 }
-
+ 
 BAL_revolt_medium_AI_effect = {
 	BAL_revolt_small_effect = yes
-	random_owned_controlled_state = {
-		limit = {
-			is_owned_and_controlled_by = BAL
+	event_target:SNA_BAL_rebels = {
+		random_owned_controlled_state = {
+			create_unit = {
+				division = "name = \"1. Miilitsaüksus\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 83
+			}
+			create_unit = {
+				division = "name = \"2. Miilitsaüksus\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 308
+			}
+			create_unit = {
+				division = "name = \"3. Miilitsaüksus\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 11127
+			}
 		}
-		create_unit = {
-			division = "name = \"1. Miilitsaüksus\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 83
-		}
-		create_unit = {
-			division = "name = \"2. Miilitsaüksus\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 308
-		}
-		create_unit = {
-			division = "name = \"3. Miilitsaüksus\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 11127
-		}
-
 	}
 }
+ 
 BAL_revolt_medium_effect = {
 	BAL_revolt_medium_AI_effect = yes
-	random_owned_controlled_state = {
-		limit = {
-			is_owned_and_controlled_by = BAL
+	event_target:SNA_BAL_rebels = {
+		random_owned_controlled_state = {
+			create_unit = {
+				division = "name = \"6. Milicijas Vieniba\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 6222
+			}
+			create_unit = {
+				division = "name = \"4. Miilitsaüksus\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 3174
+			}
+			create_unit = {
+				division = "name = \"5. Miilitsaüksus\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 496
+			}
+			create_unit = {
+				division = "name = \"1. Jalaväediviis\" division_template = \"Infantry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 3152
+			}
+			create_unit = {
+				division = "name = \"1. Ratsaväebrigaad\" division_template = \"Cavalry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 11291
+			}
 		}
-		create_unit = {
-			division = "name = \"6. Milicijas Vieniba\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 6222
-		}
-		create_unit = {
-			division = "name = \"4. Miilitsaüksus\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 3174
-		}
-		create_unit = {
-			division = "name = \"5. Miilitsaüksus\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 496
-		}
-		create_unit = {
-			division = "name = \"1. Jalaväediviis\" division_template = \"Infantry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 3152
-		}
-		create_unit = {
-			division = "name = \"1. Ratsaväebrigaad\" division_template = \"Cavalry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 11291
-		}
-
 	}
 }
-
+ 
 BAL_revolt_big_AI_effect = {
 	BAL_revolt_medium_effect = yes
-	random_owned_controlled_state = {
-		limit = {
-			is_owned_and_controlled_by = BAL
+	event_target:SNA_BAL_rebels = {
+		random_owned_controlled_state = {
+			create_unit = {
+				division = "name = \"1. Milicijos Burys\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 327
+			}
+			create_unit = {
+				division = "name = \"2. Milicijos Burys\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 11226
+			}
+			create_unit = {
+				division = "name = \"1. Pestininku Divizija\" division_template = \"Infantry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 6296
+			}
+			create_unit = {
+				division = "name = \"1. Kavalerijos Brigada\" division_template = \"Cavalry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 11498
+			}
 		}
-		create_unit = {
-			division = "name = \"1. Milicijos Burys\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 327
-		}
-		create_unit = {
-			division = "name = \"2. Milicijos Burys\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 11226
-		}
-		create_unit = {
-			division = "name = \"1. Pestininku Divizija\" division_template = \"Infantry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 6296
-		}
-		create_unit = {
-			division = "name = \"1. Kavalerijos Brigada\" division_template = \"Cavalry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 11498
-		}
-
 	}
-
 }
-
+ 
 BAL_revolt_big_effect = {
 	BAL_revolt_big_AI_effect = yes
-	random_owned_controlled_state = {
-		limit = {
-			is_owned_and_controlled_by = BAL
+	event_target:SNA_BAL_rebels = {
+		random_owned_controlled_state = {
+			create_unit = {
+				division = "name = \"3. Milicijos Burys\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 9438
+			}
+			create_unit = {
+				division = "name = \"2. Pestininku Divizija\" division_template = \"Infantry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 9348
+			}
+			create_unit = {
+				division = "name = \"1. Motorizeta Brigade\" division_template = \"Motorized\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
+				owner = PREV
+				prioritize_location = 9340
+			}
 		}
-		create_unit = {
-			division = "name = \"3. Milicijos Burys\" division_template = \"Militia\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 9438
-		}
-		create_unit = {
-			division = "name = \"2. Pestininku Divizija\" division_template = \"Infantry\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 9348
-		}
-		create_unit = {
-			division = "name = \"1. Motorizeta Brigade\" division_template = \"Motorized\" start_experience_factor = 0.2 start_equipment_factor = 0.6"
-			owner = BAL
-			prioritize_location = 9340
-		}
-
 	}
-
 }
-
-### FINLAND REVOLT ###
-
+ 
+### FINLAND REVOLT (unchanged) ###
 FFI_revolt_small_AI_effect = {
 	division_template = {
-		name = "Vapausosasto"		
-	
+		name = "Vapausosasto"
 		regiments = {
 			militia = { x = 0 y = 0 }
 			militia = { x = 0 y = 1 }
@@ -1786,8 +1574,7 @@ FFI_revolt_small_AI_effect = {
 		is_locked = yes
 	}
 	division_template = {
-		name = "Jalkaväkidivisioona"		
-	
+		name = "Jalkaväkidivisioona"
 		regiments = {
 			infantry = { x = 0 y = 0 }
 			infantry = { x = 0 y = 1 }
@@ -1804,35 +1591,30 @@ FFI_revolt_small_AI_effect = {
 		}
 		is_locked = yes
 	}
-	
 	division_template = {
-		name = "Ratsuväkiprikaati" 
-	
+		name = "Ratsuväkiprikaati"
 		regiments = {
 			cavalry = { x = 0 y = 0 }
 			cavalry = { x = 0 y = 1 }
 			cavalry = { x = 0 y = 2 }
 		}
 		support = {
-			recon = { x = 0 y = 0 }     
+			recon = { x = 0 y = 0 }
 		}
 		is_locked = yes
 	}
-	
 	division_template = {
-		name = "Moottoroitu Prikaati" 
-	
+		name = "Moottoroitu Prikaati"
 		regiments = {
 			motorized = { x = 0 y = 0 }
 			motorized = { x = 0 y = 1 }
 			motorized = { x = 0 y = 2 }
 		}
 		support = {
-			recon = { x = 0 y = 0 }     
+			recon = { x = 0 y = 0 }
 		}
 		is_locked = yes
 	}
-
 	random_owned_controlled_state = {
 		limit = {
 			is_owned_and_controlled_by = FFI
@@ -1872,12 +1654,9 @@ FFI_revolt_small_AI_effect = {
 			owner = BAL
 			prioritize_location = 6045
 		}
-
 	}
-	
-
 }
-
+ 
 FFI_revolt_small_effect = {
 	FFI_revolt_small_AI_effect = yes
 	random_owned_controlled_state = {
@@ -1905,9 +1684,8 @@ FFI_revolt_small_effect = {
 			prioritize_location = 124
 		}
 	}
-	
 }
-
+ 
 FFI_revolt_medium_AI_effect = {
 	FFI_revolt_small_effect = yes
 	random_owned_controlled_state = {
@@ -1929,9 +1707,9 @@ FFI_revolt_medium_AI_effect = {
 			owner = BAL
 			prioritize_location = 9061
 		}
-
 	}
 }
+ 
 FFI_revolt_medium_effect = {
 	FFI_revolt_medium_AI_effect = yes
 	random_owned_controlled_state = {
@@ -1960,7 +1738,7 @@ FFI_revolt_medium_effect = {
 		}
 	}
 }
-
+ 
 FFI_revolt_big_AI_effect = {
 	FFI_revolt_medium_effect = yes
 	random_owned_controlled_state = {
@@ -1978,15 +1756,13 @@ FFI_revolt_big_AI_effect = {
 			prioritize_location = 6186
 		}
 	}
-
 	random_owned_controlled_state = {
 		limit = {
 			state = 816
 		}
 	}
-
 }
-
+ 
 FFI_revolt_big_effect = {
 	FFI_revolt_big_AI_effect = yes
 	random_owned_controlled_state = {
@@ -2014,1247 +1790,1192 @@ FFI_revolt_big_effect = {
 			prioritize_location = 11105
 		}
 	}
-
 }
+ 
 
 PB_RUS_Eliminate_Polish_Resistance_Leader = {
 	custom_effect_tooltip = PB_RUS_Eliminate_Polish_Resistance_Leader_tt
-		hidden_effect = {
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Slawek_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Chruschiel_SubCommander_1
-				clr_country_flag = RUS_OKH_Slawek_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Chruschiel_Leads_Resistance
-				set_country_flag = RUS_OKH_Komorowski_SubCommander_1
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
-					days = 5
-				}
-	
-				POL_jozef_pilsudski = {
-					kill_character = yes
-				}
+	hidden_effect = {
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Slawek_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader }
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Chruschiel_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Witos_SubCommander_2
-				clr_country_flag = RUS_OKH_Chruschiel_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Witos_Leads_Resistance
-				set_country_flag = RUS_OKH_Marchlewski_SubCommander_2
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
-					days = 5
-				}
-	
-				POL_antoni_chrusciel = {
-					kill_character = yes
-				}
+			clr_country_flag = RUS_OKH_Chruschiel_SubCommander_1
+			clr_country_flag = RUS_OKH_Slawek_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Chruschiel_Leads_Resistance
+			set_country_flag = RUS_OKH_Komorowski_SubCommander_1
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
+				days = 5
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Witos_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Komorowski_SubCommander_1
-				clr_country_flag = RUS_OKH_Witos_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Komorowski_Leads_Resistance
-				set_country_flag = RUS_OKH_Oziewicz_SubCommander_1
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
-					days = 5
-				}
-	
-				POL_wincenty_witos = {
-					kill_character = yes
-				}
+ 
+			POL_jozef_pilsudski = {
+				kill_character = yes
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Komorowski_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Marchlewski_SubCommander_2
-				clr_country_flag = RUS_OKH_Komorowski_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Marchlewski_Leads_Resistance
-				set_country_flag = RUS_OKH_Karski_SubCommander_2
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
-					days = 5
-				}
-				add_to_variable = {
-					var = RUS_Polish_Resistance_Power_cap
-					value = -20
-				}
-	
-				POL_tadeusz_komorowski = {
-					kill_character = yes
-				}
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Chruschiel_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader }
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Marchlewski_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Oziewicz_SubCommander_1
-				clr_country_flag = RUS_OKH_Marchlewski_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Oziewicz_Leads_Resistance
-				set_country_flag = RUS_OKH_No_Polish_SubCommander_1
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
-					days = 5
-				}
-	
-				POL_roza_luksemburg = {
-					kill_character = yes
-				}
+			clr_country_flag = RUS_OKH_Witos_SubCommander_2
+			clr_country_flag = RUS_OKH_Chruschiel_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Witos_Leads_Resistance
+			set_country_flag = RUS_OKH_Marchlewski_SubCommander_2
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
+				days = 5
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Oziewicz_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Karski_SubCommander_2
-				clr_country_flag = RUS_OKH_Oziewicz_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Karski_Leads_Resistance
-				set_country_flag = RUS_OKH_No_Polish_SubCommander_2
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
-					days = 5
-				}
-	
-				POL_ignacy_oziewicz = {
-					kill_character = yes
-				}
+ 
+			POL_antoni_chrusciel = {
+				kill_character = yes
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Karski_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Karski_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Polish_Resistance_Destroyed
-	
-				set_variable = {
-					var = RUS_Polish_Resistance_Power
-					value = 0
-				}
-				set_variable = {
-					var = RUS_Polish_Resistance_Power_cap
-					value = 0
-				}
-				clr_country_flag = RUS_OKH_AI_focus_on_polish_resistance
-	
-				POL_jan_karski = {
-					kill_character = yes
-				}
-	
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Witos_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Komorowski_SubCommander_1
+			clr_country_flag = RUS_OKH_Witos_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Komorowski_Leads_Resistance
+			set_country_flag = RUS_OKH_Oziewicz_SubCommander_1
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
+				days = 5
+			}
+ 
+			POL_wincenty_witos = {
+				kill_character = yes
+			}
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Komorowski_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Marchlewski_SubCommander_2
+			clr_country_flag = RUS_OKH_Komorowski_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Marchlewski_Leads_Resistance
+			set_country_flag = RUS_OKH_Karski_SubCommander_2
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
+				days = 5
+			}
+			add_to_variable = {
+				var = RUS_Polish_Resistance_Power_cap
+				value = -20
+			}
+ 
+			POL_tadeusz_komorowski = {
+				kill_character = yes
+			}
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Marchlewski_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Oziewicz_SubCommander_1
+			clr_country_flag = RUS_OKH_Marchlewski_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Oziewicz_Leads_Resistance
+			set_country_flag = RUS_OKH_No_Polish_SubCommander_1
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
+				days = 5
+			}
+ 
+			POL_roza_luksemburg = {
+				kill_character = yes
+			}
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Oziewicz_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Karski_SubCommander_2
+			clr_country_flag = RUS_OKH_Oziewicz_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Karski_Leads_Resistance
+			set_country_flag = RUS_OKH_No_Polish_SubCommander_2
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader
+				days = 5
+			}
+ 
+			POL_ignacy_oziewicz = {
+				kill_character = yes
+			}
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Karski_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Polish_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Karski_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Polish_Resistance_Destroyed
+ 
+			set_variable = {
+				var = RUS_Polish_Resistance_Power
+				value = 0
+			}
+			set_variable = {
+				var = RUS_Polish_Resistance_Power_cap
+				value = 0
+			}
+			clr_country_flag = RUS_OKH_AI_focus_on_polish_resistance
+ 
+			POL_jan_karski = {
+				kill_character = yes
 			}
 		}
 	}
-	
-	
-	
-	PB_RUS_Eliminate_Ukrainian_Resistance_Leader = {
+}
+ 
+PB_RUS_Eliminate_Ukrainian_Resistance_Leader = {
 	custom_effect_tooltip = PB_RUS_Eliminate_Ukrainian_Resistance_Leader_tt
-		hidden_effect = {
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Shukhevych_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Makhno_SubCommander_1
-				clr_country_flag = RUS_OKH_Shukhevych_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Makhno_Leads_Resistance
-				set_country_flag = RUS_OKH_Vynnychenko_SubCommander_1
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader
-					days = 5
-				}
-	
-				UKR_roman_shukhevych = {
-					kill_character = yes
-				}
+	hidden_effect = {
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Shukhevych_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader }
 			}
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Makhno_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Vynnychenko_SubCommander_1
-				clr_country_flag = RUS_OKH_Makhno_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Vynnychenko_Leads_Resistance
-				set_country_flag = RUS_OKH_No_Ukrainian_SubCommander_1
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader
-					days = 5
-				}
-	
-				UKR_nestor_makhno = {
-					kill_character = yes
-				}
+			clr_country_flag = RUS_OKH_Makhno_SubCommander_1
+			clr_country_flag = RUS_OKH_Shukhevych_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Makhno_Leads_Resistance
+			set_country_flag = RUS_OKH_Vynnychenko_SubCommander_1
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader
+				days = 5
 			}
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Vynnychenko_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Shumsky_SubCommander_2
-				clr_country_flag = RUS_OKH_Vynnychenko_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Shumsky_Leads_Resistance
-				set_country_flag = RUS_OKH_Dontsov_SubCommander_2
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader
-					days = 5
-				}
-				add_to_variable = {
-					var = RUS_Ukraine_Resistance_Power_cap
-					value = -15
-				}
-	
-				UKR_symon_petliura = {
-					kill_character = yes
-				}
-			}
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Shumsky_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Shumsky_SubCommander_2
-				clr_country_flag = RUS_OKH_Shumsky_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Dontsov_Leads_Resistance
-				set_country_flag = RUS_OKH_No_Ukrainian_SubCommander_2
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader
-					days = 5
-				}
-	
-				UKR_alexander_shumsky = {
-					kill_character = yes
-				}
-			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Dontsov_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Dontsov_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed
-	
-				set_variable = {
-					var = RUS_Ukraine_Resistance_Power
-					value = 0
-				}
-				set_variable = {
-					var = RUS_Ukraine_Resistance_Power_cap
-					value = 0
-				}
-	
-				UKR_stepan_bandera = {
-					kill_character = yes
-				}
-	
-	
-				clr_country_flag = RUS_OKH_AI_focus_on_ukrainian_resistance
+ 
+			UKR_roman_shukhevych = {
+				kill_character = yes
 			}
 		}
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Makhno_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Vynnychenko_SubCommander_1
+			clr_country_flag = RUS_OKH_Makhno_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Vynnychenko_Leads_Resistance
+			set_country_flag = RUS_OKH_No_Ukrainian_SubCommander_1
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader
+				days = 5
+			}
+ 
+			UKR_nestor_makhno = {
+				kill_character = yes
+			}
+		}
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Vynnychenko_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Shumsky_SubCommander_2
+			clr_country_flag = RUS_OKH_Vynnychenko_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Shumsky_Leads_Resistance
+			set_country_flag = RUS_OKH_Dontsov_SubCommander_2
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader
+				days = 5
+			}
+			add_to_variable = {
+				var = RUS_Ukraine_Resistance_Power_cap
+				value = -15
+			}
+ 
+			UKR_symon_petliura = {
+				kill_character = yes
+			}
+		}
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Shumsky_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Shumsky_SubCommander_2
+			clr_country_flag = RUS_OKH_Shumsky_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Dontsov_Leads_Resistance
+			set_country_flag = RUS_OKH_No_Ukrainian_SubCommander_2
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader
+				days = 5
+			}
+ 
+			UKR_alexander_shumsky = {
+				kill_character = yes
+			}
+		}
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Dontsov_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Ukrainian_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Dontsov_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed
+ 
+			set_variable = {
+				var = RUS_Ukraine_Resistance_Power
+				value = 0
+			}
+			set_variable = {
+				var = RUS_Ukraine_Resistance_Power_cap
+				value = 0
+			}
+ 
+			UKR_stepan_bandera = {
+				kill_character = yes
+			}
+ 
+			clr_country_flag = RUS_OKH_AI_focus_on_ukrainian_resistance
+		}
 	}
-	
-	PB_RUS_Eliminate_Baltic_Resistance_Leader = {
+}
+ 
+PB_RUS_Eliminate_Baltic_Resistance_Leader = {
 	custom_effect_tooltip = PB_RUS_Eliminate_Baltic_Resistance_Leader_tt
-		hidden_effect = {
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Sprogis_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Sirk_Subcommander2
-				clr_country_flag = RUS_OKH_Sprogis_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Sirk_Leads_Resistance
-				set_country_flag = RUS_OKH_Peterss_Subcommander2
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
-					days = 5
-				}
-	
-				BAL_arturs_sprogis = {
-					kill_character = yes
-				}
+	hidden_effect = {
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Sprogis_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader }
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Sirk_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Peterss_Subcommander2
-				clr_country_flag = RUS_OKH_Sirk_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Peterss_Leads_Resistance
-				set_country_flag = RUS_OKH_Jaan_Subcommander2
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
-					days = 5
-				}
-	
-				BAL_artur_sirk = {
-					kill_character = yes
-				}
+			clr_country_flag = RUS_OKH_Sirk_Subcommander2
+			clr_country_flag = RUS_OKH_Sprogis_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Sirk_Leads_Resistance
+			set_country_flag = RUS_OKH_Peterss_Subcommander2
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
+				days = 5
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Peterss_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Peterss_Leads_Resistance
-				clr_country_flag = RUS_OKH_Jaan_Subcommander2
-	
-				set_country_flag = RUS_OKH_Jaan_Leads_Resistance
-				set_country_flag = RUS_OKH_Celmins_Subcommander2
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
-					days = 5
-				}
-	
-				BAL_jekabs_peterss = {
-					kill_character = yes
-				}
-			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Jaan_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Jaan_Leads_Resistance
-				clr_country_flag = RUS_OKH_Lobe_Subcommander1
-	
-				set_country_flag = RUS_OKH_Lobe_Leads_Resistance
-				set_country_flag = RUS_OKH_Veiss_Subcommander1
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
-					days = 5
-				}
-				add_to_variable = {
-					var = RUS_Baltic_Resistance_Power_cap
-					value = -20
-				}
-				BAL_jaan_anvelt = {
-					kill_character = yes
-				}
-			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Lobe_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Lobe_Leads_Resistance
-				clr_country_flag = RUS_OKH_Veiss_Subcommander1
-	
-				set_country_flag = RUS_OKH_Veiss_Leads_Resistance
-				set_country_flag = RUS_OKH_No_Baltic_Subcommander1
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
-					days = 5
-				}
-	
-				BAL_karlis_lobe = {
-					kill_character = yes
-				}
-			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Veiss_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Veiss_Leads_Resistance
-				clr_country_flag = RUS_OKH_Celmins_Subcommander2
-	
-				set_country_flag = RUS_OKH_Celmins_Leads_Resistance
-				set_country_flag = RUS_OKH_No_Baltic_Subcommander2
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
-					days = 5
-				}
-	
-				BAL_voldemars_veiss = {
-					kill_character = yes
-				}
-			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Celmins_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Celmins_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Baltic_Resistance_Destroyed
-	
-				set_variable = {
-					var = RUS_Baltic_Resistance_Power
-					value = 0
-				}
-				set_variable = {
-					var = RUS_Baltic_Resistance_Power_cap
-					value = 0
-				}
-	
-				BAL_gustavs_celmins = {
-					kill_character = yes
-				}
-	
-				clr_country_flag = RUS_OKH_AI_focus_on_baltic_resistance
+ 
+			BAL_arturs_sprogis = {
+				kill_character = yes
 			}
 		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Sirk_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Peterss_Subcommander2
+			clr_country_flag = RUS_OKH_Sirk_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Peterss_Leads_Resistance
+			set_country_flag = RUS_OKH_Jaan_Subcommander2
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
+				days = 5
+			}
+ 
+			BAL_artur_sirk = {
+				kill_character = yes
+			}
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Peterss_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Peterss_Leads_Resistance
+			clr_country_flag = RUS_OKH_Jaan_Subcommander2
+ 
+			set_country_flag = RUS_OKH_Jaan_Leads_Resistance
+			set_country_flag = RUS_OKH_Celmins_Subcommander2
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
+				days = 5
+			}
+ 
+			BAL_jekabs_peterss = {
+				kill_character = yes
+			}
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Jaan_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Jaan_Leads_Resistance
+			clr_country_flag = RUS_OKH_Lobe_Subcommander1
+ 
+			set_country_flag = RUS_OKH_Lobe_Leads_Resistance
+			set_country_flag = RUS_OKH_Veiss_Subcommander1
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
+				days = 5
+			}
+			add_to_variable = {
+				var = RUS_Baltic_Resistance_Power_cap
+				value = -20
+			}
+			BAL_jaan_anvelt = {
+				kill_character = yes
+			}
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Lobe_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Lobe_Leads_Resistance
+			clr_country_flag = RUS_OKH_Veiss_Subcommander1
+ 
+			set_country_flag = RUS_OKH_Veiss_Leads_Resistance
+			set_country_flag = RUS_OKH_No_Baltic_Subcommander1
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
+				days = 5
+			}
+ 
+			BAL_karlis_lobe = {
+				kill_character = yes
+			}
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Veiss_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Veiss_Leads_Resistance
+			clr_country_flag = RUS_OKH_Celmins_Subcommander2
+ 
+			set_country_flag = RUS_OKH_Celmins_Leads_Resistance
+			set_country_flag = RUS_OKH_No_Baltic_Subcommander2
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader
+				days = 5
+			}
+ 
+			BAL_voldemars_veiss = {
+				kill_character = yes
+			}
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Celmins_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Baltic_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Celmins_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Baltic_Resistance_Destroyed
+ 
+			set_variable = {
+				var = RUS_Baltic_Resistance_Power
+				value = 0
+			}
+			set_variable = {
+				var = RUS_Baltic_Resistance_Power_cap
+				value = 0
+			}
+ 
+			BAL_gustavs_celmins = {
+				kill_character = yes
+			}
+ 
+			clr_country_flag = RUS_OKH_AI_focus_on_baltic_resistance
+		}
 	}
-	
-	PB_RUS_Eliminate_Finnish_Resistance_Leader = {
+}
+ 
+PB_RUS_Eliminate_Finnish_Resistance_Leader = {
 	custom_effect_tooltip = PB_RUS_Eliminate_Finnish_Resistance_Leader_tt
-		hidden_effect = {
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Emmanuel_Hagglund_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Emmanuel_Hagglund_Leads_Resistance
-				clr_country_flag = RUS_OKH_Hayha_Subcommander1
-	
-				set_country_flag = RUS_OKH_Hayha_Leads_Resistance
-				set_country_flag = RUS_OKH_Kosola_Subcommander1
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader
-					days = 5
-				}
-	
-				#FFI_Aarne_Sihvo = {
-				#	kill_character = yes
-				#}
+	hidden_effect = {
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Emmanuel_Hagglund_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader }
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Hayha_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Hayha_Leads_Resistance
-				clr_country_flag = RUS_OKH_Takkinen_Subcommander2
-	
-				set_country_flag = RUS_OKH_Takkinen_Leads_Resistance
-				set_country_flag = RUS_OKH_Hall_Subcommander2
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader
-					days = 5
-				}
-	
+			clr_country_flag = RUS_OKH_Emmanuel_Hagglund_Leads_Resistance
+			clr_country_flag = RUS_OKH_Hayha_Subcommander1
+ 
+			set_country_flag = RUS_OKH_Hayha_Leads_Resistance
+			set_country_flag = RUS_OKH_Kosola_Subcommander1
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader
+				days = 5
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Takkinen_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Takkinen_Leads_Resistance
-				clr_country_flag = RUS_OKH_Kosola_Subcommander1
-	
-				set_country_flag = RUS_OKH_Kosola_Leads_Resistance
-				set_country_flag = RUS_OKH_No_Finnish_Subcommander1
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader
-					days = 5
-				}
-				add_to_variable = {
-					var = RUS_Finnish_Resistance_Power_cap
-					value = -15
-				}
-	
-				#FFI_Jalmari_Takkinen = {
-				#	kill_character = yes
-				#}
+ 
+			#FFI_Aarne_Sihvo = {
+			#	kill_character = yes
+			#}
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Hayha_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader }
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Kosola_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Kosola_Leads_Resistance
-				clr_country_flag = RUS_OKH_Hall_Subcommander2
-	
-				set_country_flag = RUS_OKH_Hall_Leads_Resistance
-				set_country_flag = RUS_OKH_No_Finnish_Subcommander2
-	
-				add_timed_idea = {
-					idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader
-					days = 5
-				}
-	
-			}
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Hall_Leads_Resistance
-					NOT = {
-						has_idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader
-					}
-				}
-				clr_country_flag = RUS_OKH_Hall_Leads_Resistance
-	
-				set_country_flag = RUS_OKH_Finnish_Resistance_Destroyed
-	
-				set_variable = {
-					var = RUS_Finnish_Resistance_Power
-					value = 0
-				}
-				set_variable = {
-					var = RUS_Finnish_Resistance_Power_cap
-					value = 0
-				}
-	
-				#FFI_Arvo_Halberg = {
-				#	kill_character = yes
-				#}
-	
-				clr_country_flag = RUS_OKH_AI_focus_on_finnish_resistance
+			clr_country_flag = RUS_OKH_Hayha_Leads_Resistance
+			clr_country_flag = RUS_OKH_Takkinen_Subcommander2
+ 
+			set_country_flag = RUS_OKH_Takkinen_Leads_Resistance
+			set_country_flag = RUS_OKH_Hall_Subcommander2
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader
+				days = 5
 			}
 		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Takkinen_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Takkinen_Leads_Resistance
+			clr_country_flag = RUS_OKH_Kosola_Subcommander1
+ 
+			set_country_flag = RUS_OKH_Kosola_Leads_Resistance
+			set_country_flag = RUS_OKH_No_Finnish_Subcommander1
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader
+				days = 5
+			}
+			add_to_variable = {
+				var = RUS_Finnish_Resistance_Power_cap
+				value = -15
+			}
+ 
+			#FFI_Jalmari_Takkinen = {
+			#	kill_character = yes
+			#}
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Kosola_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Kosola_Leads_Resistance
+			clr_country_flag = RUS_OKH_Hall_Subcommander2
+ 
+			set_country_flag = RUS_OKH_Hall_Leads_Resistance
+			set_country_flag = RUS_OKH_No_Finnish_Subcommander2
+ 
+			add_timed_idea = {
+				idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader
+				days = 5
+			}
+		}
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Hall_Leads_Resistance
+				NOT = { has_idea = PB_RUS_Has_Recently_Eliminated_Finnish_Resistance_Leader }
+			}
+			clr_country_flag = RUS_OKH_Hall_Leads_Resistance
+ 
+			set_country_flag = RUS_OKH_Finnish_Resistance_Destroyed
+ 
+			set_variable = {
+				var = RUS_Finnish_Resistance_Power
+				value = 0
+			}
+			set_variable = {
+				var = RUS_Finnish_Resistance_Power_cap
+				value = 0
+			}
+ 
+			#FFI_Arvo_Halberg = {
+			#	kill_character = yes
+			#}
+ 
+			clr_country_flag = RUS_OKH_AI_focus_on_finnish_resistance
+		}
 	}
-	
-	PB_RUS_Set_Uprising_Tag_Cosmetics = {
-		hidden_effect = {
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Slawek_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
+}
+ 
+PB_RUS_Set_Uprising_Tag_Cosmetics = {
+	hidden_effect = {
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Slawek_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
+			}
+			event_target:SNA_POL_rebels = {
+				set_cosmetic_tag = POL_Uprising
+ 
+				add_country_leader_role = {
+					character = POL_Jozef_Pilsudski
+					promote_leader = yes
+					country_leader = {
+						ideology = JC_VARIANT_01
+					}
 				}
-				POL = {
-					set_cosmetic_tag = POL_Uprising
-	
-					add_country_leader_role = {
-						character = POL_Jozef_Pilsudski
-						promote_leader = yes
-						country_leader = {
-							ideology = JC_VARIANT_01
-						}
-					}
-	
-					set_politics = {
-						ruling_party = jc
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 0
-						ds = 0
-						rc = 0
-						cn = 0
-						lb = 20
-						an = 0
-						ss = 20
-						jc = 60
-					}
+ 
+				set_politics = {
+					ruling_party = jc
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 0
+					ds = 0
+					rc = 0
+					cn = 0
+					lb = 20
+					an = 0
+					ss = 20
+					jc = 60
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Komorowski_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Komorowski_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
+			}
+			event_target:SNA_POL_rebels = {
+				set_cosmetic_tag = POL_Uprising_Non_Socialist
+ 
+				add_country_leader_role = {
+					character = POL_Tadeusz_Komorowski
+					promote_leader = yes
+					country_leader = {
+						ideology = CN_VARIANT_07
+					}
 				}
-				POL = {
-					set_cosmetic_tag = POL_Uprising_Non_Socialist
-	
-					add_country_leader_role = {
-						character = POL_Tadeusz_Komorowski
-						promote_leader = yes
-						country_leader = {
-							ideology = CN_VARIANT_07
-						}
-					}
-	
-					set_politics = {
-						ruling_party = cn
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 0
-						ds = 20
-						rc = 20
-						cn = 40
-						lb = 20
-						an = 0
-						ss = 0
-						jc = 0
-					}
+ 
+				set_politics = {
+					ruling_party = cn
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 0
+					ds = 20
+					rc = 20
+					cn = 40
+					lb = 20
+					an = 0
+					ss = 0
+					jc = 0
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Witos_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Witos_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
+			}
+			event_target:SNA_POL_rebels = {
+				set_cosmetic_tag = POL_Uprising_Agrarian
+ 
+				add_country_leader_role = {
+					character = POL_Wincenty_Witos
+					promote_leader = yes
+					country_leader = {
+						ideology = LB_VARIANT_08
+					}
 				}
-				POL = {
-					set_cosmetic_tag = POL_Uprising_Agrarian
-	
-					add_country_leader_role = {
-						character = POL_Wincenty_Witos
-						promote_leader = yes
-						country_leader = {
-							ideology = LB_VARIANT_08
-						}
-					}
-	
-					set_politics = {
-						ruling_party = lb
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 0
-						ds = 20
-						rc = 20
-						cn = 20
-						lb = 40
-						an = 0
-						ss = 0
-						jc = 0
-					}
+ 
+				set_politics = {
+					ruling_party = lb
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 0
+					ds = 20
+					rc = 20
+					cn = 20
+					lb = 40
+					an = 0
+					ss = 0
+					jc = 0
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Oziewicz_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Oziewicz_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
+			}
+			event_target:SNA_POL_rebels = {
+				set_cosmetic_tag = POL_Uprising_Non_Socialist
+ 
+				add_country_leader_role = {
+					character = POL_Ignacy_Oziewicz
+					promote_leader = yes
+					country_leader = {
+						ideology = NI_VARIANT_07
+					}
 				}
-				POL = {
-					set_cosmetic_tag = POL_Uprising_Non_Socialist
-	
-					add_country_leader_role = {
-						character = POL_Ignacy_Oziewicz
-						promote_leader = yes
-						country_leader = {
-							ideology = NI_VARIANT_07
-						}
-					}
-	
-					set_politics = {
-						ruling_party = ni
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 60
-						ds = 20
-						rc = 20
-						cn = 0
-						lb = 0
-						an = 0
-						ss = 0
-						jc = 0
-					}
+ 
+				set_politics = {
+					ruling_party = ni
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 60
+					ds = 20
+					rc = 20
+					cn = 0
+					lb = 0
+					an = 0
+					ss = 0
+					jc = 0
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Karski_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Karski_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
+			}
+			event_target:SNA_POL_rebels = {
+				set_cosmetic_tag = POL_Uprising_Last_Stand
+ 
+				add_country_leader_role = {
+					character = POL_Jan_Karski
+					promote_leader = yes
+					country_leader = {
+						ideology = LB_VARIANT_01
+					}
 				}
-				POL = {
-					set_cosmetic_tag = POL_Uprising_Last_Stand
-	
-					add_country_leader_role = {
-						character = POL_Jan_Karski
-						promote_leader = yes
-						country_leader = {
-							ideology = LB_VARIANT_01
-						}
-					}
-	
-					set_politics = {
-						ruling_party = lb
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 50
-						ds = 0
-						rc = 20
-						cn = 10
-						lb = 10
-						an = 0
-						ss = 0
-						jc = 10
-					}
+ 
+				set_politics = {
+					ruling_party = lb
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 50
+					ds = 0
+					rc = 20
+					cn = 10
+					lb = 10
+					an = 0
+					ss = 0
+					jc = 10
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Marchlewski_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Marchlewski_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
+			}
+			event_target:SNA_POL_rebels = {
+				set_cosmetic_tag = POL_Uprising
+ 
+				add_country_leader_role = {
+					character = POL_Roza_Luksemburg
+					promote_leader = yes
+					country_leader = {
+						ideology = SS_VARIANT_09
+					}
 				}
-				POL = {
-					set_cosmetic_tag = POL_Uprising
-	
-					add_country_leader_role = {
-						character = POL_Roza_Luksemburg
-						promote_leader = yes
-						country_leader = {
-							ideology = SS_VARIANT_09
-						}
-					}
-	
-					set_politics = {
-						ruling_party = ss
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 0
-						ds = 0
-						rc = 0
-						cn = 0
-						lb = 10
-						an = 0
-						ss = 50
-						jc = 40
-					}
+ 
+				set_politics = {
+					ruling_party = ss
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 0
+					ds = 0
+					rc = 0
+					cn = 0
+					lb = 10
+					an = 0
+					ss = 50
+					jc = 40
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Chruschiel_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Chruschiel_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
+			}
+			event_target:SNA_POL_rebels = {
+				set_cosmetic_tag = POL_Uprising_Non_Socialist
+ 
+				add_country_leader_role = {
+					character = POL_Antoni_Chrusciel
+					promote_leader = yes
+					country_leader = {
+						ideology = CN_VARIANT_04
+					}
 				}
-				POL = {
-					set_cosmetic_tag = POL_Uprising_Non_Socialist
-	
-					add_country_leader_role = {
-						character = POL_Antoni_Chrusciel
-						promote_leader = yes
-						country_leader = {
-							ideology = CN_VARIANT_04
-						}
-					}
-	
-					set_politics = {
-						ruling_party = cn
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 0
-						ds = 0
-						rc = 0
-						cn = 40
-						lb = 20
-						an = 0
-						ss = 20
-						jc = 0
-					}
+ 
+				set_politics = {
+					ruling_party = cn
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 0
+					ds = 0
+					rc = 0
+					cn = 40
+					lb = 20
+					an = 0
+					ss = 20
+					jc = 0
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Shukhevych_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Shukhevych_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed }
+			}
+			UKR = {
+				set_cosmetic_tag = UKR_Uprising
+ 
+				add_country_leader_role = {
+					character = UKR_Roman_Shukhevych
+					promote_leader = yes
+					country_leader = {
+						ideology = RC_VARIANT_03
+					}
 				}
-				UKR = {
-					set_cosmetic_tag = UKR_Uprising
-	
-					add_country_leader_role = {
-						character = UKR_Roman_Shukhevych
-						promote_leader = yes
-						country_leader = {
-							ideology = RC_VARIANT_03
-						}
-					}
-	
-					set_politics = {
-						ruling_party = rc
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 20
-						ds = 20
-						rc = 60
-						cn = 0
-						lb = 0
-						an = 0
-						ss = 0
-						jc = 0
-					}
+ 
+				set_politics = {
+					ruling_party = rc
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 20
+					ds = 20
+					rc = 60
+					cn = 0
+					lb = 0
+					an = 0
+					ss = 0
+					jc = 0
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Makhno_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Makhno_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed }
+			}
+			UKR = {
+				set_cosmetic_tag = UKR_Uprising_anarchist
+ 
+				set_politics = {
+					ruling_party = jc
+					elections_allowed = no
 				}
-				UKR = {
-					set_cosmetic_tag = UKR_Uprising_anarchist
-	
-					set_politics = {
-						ruling_party = jc
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 0
-						ds = 0
-						rc = 0
-						cn = 0
-						lb = 0
-						an = 0
-						ss = 20
-						jc = 80
-					}
+ 
+				set_popularities = {
+					ni = 0
+					ds = 0
+					rc = 0
+					cn = 0
+					lb = 0
+					an = 0
+					ss = 20
+					jc = 80
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Vynnychenko_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Vynnychenko_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed }
+			}
+			UKR = {
+				set_cosmetic_tag = UKR_Uprising_democratic
+ 
+				add_country_leader_role = {
+					character = UKR_Symon_Petliura
+					promote_leader = yes
+					country_leader = {
+						ideology = SS_VARIANT_03
+					}
 				}
-				UKR = {
-					set_cosmetic_tag = UKR_Uprising_democratic
-	
-					add_country_leader_role = {
-						character = UKR_Symon_Petliura
-						promote_leader = yes
-						country_leader = {
-							ideology = SS_VARIANT_03
-						}
-					}
-	
-					set_politics = {
-						ruling_party = ss
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 0
-						ds = 0
-						rc = 0
-						cn = 20
-						lb = 20
-						an = 0
-						ss = 60
-						jc = 0
-					}
+ 
+				set_politics = {
+					ruling_party = ss
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 0
+					ds = 0
+					rc = 0
+					cn = 20
+					lb = 20
+					an = 0
+					ss = 60
+					jc = 0
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Dontsov_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Dontsov_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed }
+			}
+			UKR = {
+				set_cosmetic_tag = UKR_Uprising
+ 
+				add_country_leader_role = {
+					character = UKR_Stepan_Bandera
+					promote_leader = yes
+					country_leader = {
+						ideology = NI_VARIANT_02
+					}
 				}
-				UKR = {
-					set_cosmetic_tag = UKR_Uprising
-	
-					add_country_leader_role = {
-						character = UKR_Stepan_Bandera
-						promote_leader = yes
-						country_leader = {
-							ideology = NI_VARIANT_02
-						}
-					}
-	
-					set_politics = {
-						ruling_party = ni
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 80
-						ds = 20
-						rc = 0
-						cn = 0
-						lb = 0
-						an = 0
-						ss = 0
-						jc = 0
-					}
+ 
+				set_politics = {
+					ruling_party = ni
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 80
+					ds = 20
+					rc = 0
+					cn = 0
+					lb = 0
+					an = 0
+					ss = 0
+					jc = 0
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Shumsky_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Shumsky_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed }
+			}
+			UKR = {
+				set_cosmetic_tag = UKR_Uprising
+ 
+				add_country_leader_role = {
+					character = UKR_Alexander_Shumsky
+					promote_leader = yes
+					country_leader = {
+						ideology = JC_VARIANT_05
+					}
 				}
-				UKR = {
-					set_cosmetic_tag = UKR_Uprising
-	
-					add_country_leader_role = {
-						character = UKR_Alexander_Shumsky
-						promote_leader = yes
-						country_leader = {
-							ideology = JC_VARIANT_05
-						}
-					}
-	
-					set_politics = {
-						ruling_party = jc
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 0
-						ds = 0
-						rc = 0
-						cn = 0
-						lb = 0
-						an = 0
-						ss = 40
-						jc = 60
-					}
+ 
+				set_politics = {
+					ruling_party = jc
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 0
+					ds = 0
+					rc = 0
+					cn = 0
+					lb = 0
+					an = 0
+					ss = 40
+					jc = 60
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Sprogis_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Sprogis_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
+			}
+			event_target:SNA_BAL_rebels = {
+				set_cosmetic_tag = BAL_Uprising_Socialist
+ 
+				add_country_leader_role = {
+					character = BAL_arturs_sprogis
+					promote_leader = yes
+					country_leader = {
+						ideology = JC_VARIANT_05
+					}
 				}
-				BAL = {
-					set_cosmetic_tag = BAL_Uprising_Socialist
-	
-					add_country_leader_role = {
-						character = BAL_arturs_sprogis
-						promote_leader = yes
-						country_leader = {
-							ideology = JC_VARIANT_05
-						}
-					}
-	
-					set_politics = {
-						ruling_party = jc
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 0
-						ds = 0
-						rc = 0
-						cn = 0
-						lb = 0
-						an = 0
-						ss = 40
-						jc = 60
-					}
+ 
+				set_politics = {
+					ruling_party = jc
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 0
+					ds = 0
+					rc = 0
+					cn = 0
+					lb = 0
+					an = 0
+					ss = 40
+					jc = 60
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Lobe_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Lobe_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
+			}
+			event_target:SNA_BAL_rebels = {
+				set_cosmetic_tag = BAL_Uprising
+ 
+				add_country_leader_role = {
+					character = BAL_Karlis_Lobe
+					promote_leader = yes
+					country_leader = {
+						ideology = RC_VARIANT_03
+					}
 				}
-				BAL = {
-					set_cosmetic_tag = BAL_Uprising
-	
-					add_country_leader_role = {
-						character = BAL_Karlis_Lobe
-						promote_leader = yes
-						country_leader = {
-							ideology = RC_VARIANT_03
-						}
-					}
-	
-					set_politics = {
-						ruling_party = rc
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 10
-						ds = 40
-						rc = 50
-						cn = 0
-						lb = 0
-						an = 0
-						ss = 0
-						jc = 0
-					}
+ 
+				set_politics = {
+					ruling_party = rc
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 10
+					ds = 40
+					rc = 50
+					cn = 0
+					lb = 0
+					an = 0
+					ss = 0
+					jc = 0
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Veiss_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Veiss_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
+			}
+			event_target:SNA_BAL_rebels = {
+				set_cosmetic_tag = BAL_Uprising
+ 
+				add_country_leader_role = {
+					character = BAL_voldemars_veiss
+					promote_leader = yes
+					country_leader = {
+						ideology = NI_VARIANT_02
+					}
 				}
-				BAL = {
-					set_cosmetic_tag = BAL_Uprising
-	
-					add_country_leader_role = {
-						character = BAL_voldemars_veiss
-						promote_leader = yes
-						country_leader = {
-							ideology = NI_VARIANT_02
-						}
-					}
-	
-					set_politics = {
-						ruling_party = ni
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 50
-						ds = 40
-						rc = 10
-						cn = 0
-						lb = 0
-						an = 0
-						ss = 0
-						jc = 0
-					}
+ 
+				set_politics = {
+					ruling_party = ni
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 50
+					ds = 40
+					rc = 10
+					cn = 0
+					lb = 0
+					an = 0
+					ss = 0
+					jc = 0
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Jaan_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Jaan_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
+			}
+			event_target:SNA_BAL_rebels = {
+				set_cosmetic_tag = BAL_Uprising_Socialist
+ 
+				add_country_leader_role = {
+					character = BAL_jaan_anvelt
+					promote_leader = yes
+					country_leader = {
+						ideology = JC_VARIANT_12
+					}
 				}
-				BAL = {
-					set_cosmetic_tag = BAL_Uprising_Socialist
-	
-					add_country_leader_role = {
-						character = BAL_jaan_anvelt
-						promote_leader = yes
-						country_leader = {
-							ideology = JC_VARIANT_12
-						}
-					}
-	
-					set_politics = {
-						ruling_party = jc
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 0
-						ds = 0
-						rc = 0
-						cn = 0
-						lb = 0
-						an = 0
-						ss = 0
-						jc = 100
-					}
+ 
+				set_politics = {
+					ruling_party = jc
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 0
+					ds = 0
+					rc = 0
+					cn = 0
+					lb = 0
+					an = 0
+					ss = 0
+					jc = 100
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Sirk_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Sirk_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
+			}
+			event_target:SNA_BAL_rebels = {
+				set_cosmetic_tag = BAL_Uprising
+ 
+				add_country_leader_role = {
+					character = BAL_artur_sirk
+					promote_leader = yes
+					country_leader = {
+						ideology = CN_VARIANT_02
+					}
 				}
-				BAL = {
-					set_cosmetic_tag = BAL_Uprising
-	
-					add_country_leader_role = {
-						character = BAL_artur_sirk
-						promote_leader = yes
-						country_leader = {
-							ideology = CN_VARIANT_02
-						}
-					}
-	
-					set_politics = {
-						ruling_party = cn
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 0
-						ds = 10
-						rc = 10
-						cn = 60
-						lb = 10
-						an = 10
-						ss = 0
-						jc = 0
-					}
+ 
+				set_politics = {
+					ruling_party = cn
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 0
+					ds = 10
+					rc = 10
+					cn = 60
+					lb = 10
+					an = 10
+					ss = 0
+					jc = 0
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Peterss_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Peterss_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
+			}
+			event_target:SNA_BAL_rebels = {
+				set_cosmetic_tag = BAL_Uprising_Socialist
+ 
+				add_country_leader_role = {
+					character = BAL_jekabs_peterss
+					promote_leader = yes
+					country_leader = {
+						ideology = JC_VARIANT_01
+					}
 				}
-				BAL = {
-					set_cosmetic_tag = BAL_Uprising_Socialist
-	
-					add_country_leader_role = {
-						character = BAL_jekabs_peterss
-						promote_leader = yes
-						country_leader = {
-							ideology = JC_VARIANT_01
-						}
-					}
-	
-					set_politics = {
-						ruling_party = jc
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 0
-						ds = 0
-						rc = 0
-						cn = 0
-						lb = 0
-						an = 0
-						ss = 40
-						jc = 60
-					}
+ 
+				set_politics = {
+					ruling_party = jc
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 0
+					ds = 0
+					rc = 0
+					cn = 0
+					lb = 0
+					an = 0
+					ss = 40
+					jc = 60
 				}
 			}
-	
-			if = {
-				limit = {
-					has_country_flag = RUS_OKH_Celmins_Leads_Resistance
-					NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
+		}
+ 
+		if = {
+			limit = {
+				has_country_flag = RUS_OKH_Celmins_Leads_Resistance
+				NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
+			}
+			event_target:SNA_BAL_rebels = {
+				set_cosmetic_tag = BAL_ni_perkonuists
+ 
+				add_country_leader_role = {
+					character = BAL_gustavs_celmins
+					promote_leader = yes
+					country_leader = {
+						ideology = NI_VARIANT_10
+					}
 				}
-				BAL = {
-					set_cosmetic_tag = BAL_ni_perkonuists
-	
-					add_country_leader_role = {
-						character = BAL_gustavs_celmins
-						promote_leader = yes
-						country_leader = {
-							ideology = NI_VARIANT_10
-						}
-					}
-	
-					set_politics = {
-						ruling_party = ni
-						elections_allowed = no
-					}
-	
-					set_popularities = {
-						ni = 80
-						ds = 20
-						rc = 0
-						cn = 0
-						lb = 0
-						an = 0
-						ss = 0
-						jc = 0
-					}
+ 
+				set_politics = {
+					ruling_party = ni
+					elections_allowed = no
+				}
+ 
+				set_popularities = {
+					ni = 80
+					ds = 20
+					rc = 0
+					cn = 0
+					lb = 0
+					an = 0
+					ss = 0
+					jc = 0
 				}
 			}
 		}
 	}
-
+}
+ 
 SNA_timeout_effect = {
 	hidden_effect = {
 		set_global_flag = {
@@ -3263,49 +2984,20 @@ SNA_timeout_effect = {
 			value = 1
 		}
 	}
-	
+ 
 	set_global_flag = PB_Second_National_Awakening_Started
-
+ 
 	hidden_effect = {
-		## POLAND
-		if = {
-			limit = {
-				RUS  = {
-					has_country_flag = RUS_OKH_Polish_Resistance_Destroyed
-				}
-			}
-			POL = {
-				remove_ideas = PB_POL_Pilsudski
-				remove_ideas = PB_POL_Economic_Division
-			}
+
+		POL = {
+			remove_ideas = PB_POL_Pilsudski
+			remove_ideas = PB_POL_Economic_Division
 		}
-		else_if = {
-			limit = {
-				RUS  = {
-					NOT = { has_country_flag = RUS_OKH_Polish_Resistance_Destroyed }
-				}
-			}
-			POL = {
-				remove_ideas = PB_POL_Pilsudski
-				remove_ideas = PB_POL_Economic_Division
-			}
-			if = {
-				limit = {
-					has_game_rule = {
-						rule = PB_SECOND_NATIONAL_AWAKENING_RULE
-						option = PB_SECOND_NATIONAL_AWAKENING_HAPPEN
-					}
-				}
-				POL = {
-					leave_faction = yes
-					clr_country_flag = Tag_in_Russian_Sphere
-				}
-			}
-		}
+ 
 		## UKRAINE
 		if = {
 			limit = {
-				RUS  = {
+				RUS = {
 					has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed
 				}
 			}
@@ -3315,7 +3007,7 @@ SNA_timeout_effect = {
 		}
 		else_if = {
 			limit = {
-				RUS  = {
+				RUS = {
 					NOT = { has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed }
 				}
 			}
@@ -3331,45 +3023,13 @@ SNA_timeout_effect = {
 				}
 			}
 		}
+ 
 
-		## BALTICS
-		if = {
-			limit = {
-				RUS  = {
-					has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed
-				}
-			}
-			BAL = { 	
-				leave_faction = yes
-			}
-			BAL = {
-				remove_ideas = PB_BAL_Forest_Brothers
-				remove_ideas = PB_BAL_Denikin_Playground
-			}
+		BAL = {
+			remove_ideas = PB_BAL_Forest_Brothers
+			remove_ideas = PB_BAL_Denikin_Playground
 		}
-		else_if = {
-			limit = {
-				RUS  = {
-					NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed }
-				}
-			}
-			if = {
-				limit = {
-					has_game_rule = {
-						rule = PB_SECOND_NATIONAL_AWAKENING_RULE
-						option = PB_SECOND_NATIONAL_AWAKENING_HAPPEN
-					}
-				}
-				BAL = {
-					remove_ideas = PB_BAL_Forest_Brothers
-					remove_ideas = PB_BAL_Denikin_Playground
-				}
-				BAL = {
-					clr_country_flag = Tag_in_Russian_Sphere
-				}
-			}
-		}
-
+ 
 		if = {
 			limit = {
 				has_game_rule = {
@@ -3392,7 +3052,7 @@ SNA_timeout_effect = {
 		}
 		if = {
 			limit = {
-				RUS  = {
+				RUS = {
 					NOT = {
 						has_country_flag = RUS_OKH_Polish_Resistance_Destroyed
 					}
@@ -3408,9 +3068,8 @@ SNA_timeout_effect = {
 				SNA_faction_effect = yes
 			}
 		}
-
 	}
-
+ 
 	if = {
 		limit = {
 			RUS = {
@@ -3443,34 +3102,35 @@ SNA_timeout_effect = {
 			add_political_power = 100
 		}
 	}
-
 }
-
-SNA_faction_effect = { 
-	POL = { 
-		leave_faction = yes
+ 
+SNA_faction_effect = {
+	# The Polish rebel tag founds the coalition
+	event_target:SNA_POL_rebels = {
 		create_faction_from_template = faction_template_SNA_alliance
 	}
-
-	if = { 
-		limit = { 
+ 
+	if = {
+		limit = {
 			RUS = { NOT = { has_country_flag = RUS_OKH_Ukrainian_Resistance_Destroyed } }
 		}
 		UKR = { leave_faction = yes }
-		POL = { add_to_faction = UKR }
+		event_target:SNA_POL_rebels = { add_to_faction = UKR }
 	}
-	if = { 
-		limit = { 
+	if = {
+		limit = {
 			RUS = { NOT = { has_country_flag = RUS_OKH_Baltic_Resistance_Destroyed } }
 		}
-		POL = { add_to_faction = BAL }  # BAL already left_faction in SNA_BAL_outcome
+		# Baltic rebels were never in a faction (keep_faction = no)
+		event_target:SNA_POL_rebels = { add_to_faction = event_target:SNA_BAL_rebels }
 	}
-
+ 
 	# Coalition formally declares on RUS once assembled, if not already at war
-	POL = {
+	event_target:SNA_POL_rebels = {
 		if = {
 			limit = { NOT = { has_war_with = RUS } }
 			declare_war_on = { target = RUS type = annex_everything }
 		}
 	}
 }
+ 
