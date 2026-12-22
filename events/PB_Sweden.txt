@@ -4,6 +4,8 @@
 
 add_namespace = sweden
 add_namespace = sweden_flavor
+add_namespace = sweden_foreign_policy
+add_namespace = sweden_coalition
 add_namespace = sweden_bills
 add_namespace = sweden_civilian
 add_namespace = sweden_ss
@@ -3315,9 +3317,19 @@ country_event = { # Kiruna 2
 
 	option = { #Calm down!
 		name = sweden.32.a
-		country_event = { id = sweden.33 days = 9 }
+		if = {
+			limit = {
+				has_country_flag = SWE_ss_kicked_out
+			}
+			country_event = { id = sweden.33 days = 9 }
+			else = {
+				country_event = { id = sweden.34 days = 9 }
+			}
+		}
+		
 	}
 }
+
 country_event = { # The RadEgs arrive
 	id = sweden.33
 	title = sweden.33.t
@@ -3330,101 +3342,19 @@ country_event = { # The RadEgs arrive
 		country_event = { id = sweden.34 days = 3 }
 	}
 }
-country_event = { # The RadEgs arrive
+
+country_event = { # Kiruna 3
 	id = sweden.34
 	title = sweden.34.t
 	desc = sweden.34.d
-	#picture = GFX_report_event_generic
+	picture = GFX_report_event_PB_SWE_Kiruna
 	is_triggered_only = yes
 
 	option = { #Calm down!
 		name = sweden.34.a
-		country_event = { id = sweden.35 days = 3 }
-	}
-}
-country_event = { # The Liberals arrive
-	id = sweden.35
-	title = sweden.35.t
-	desc = sweden.35.d
-	#picture = GFX_report_event_generic
-	is_triggered_only = yes
-
-	option = { #Calm down!
-		name = sweden.35.a
-		country_event = { id = sweden.36 days = 3 }
-	}
-}
-country_event = { # The Conservatives arrive
-	id = sweden.36
-	title = sweden.36.t
-	desc = sweden.36.d
-	#picture = GFX_report_event_generic
-	is_triggered_only = yes
-
-	option = { #Calm down!
-		name = sweden.36.a
-		country_event = { id = sweden.37 days = 3 }
-	}
-}
-country_event = {
-	id = sweden.37
-	title = sweden.37.t
-	desc = sweden.37.d
-	is_triggered_only = yes
-	immediate = {
-		set_variable = { var = lib_support value = 0 }
-		set_variable = { var = radeg_support value = 0 }
-		set_variable = { var = cons_support value = 0 }
-		country_event = { id = sweden.38 days = 3 }
-	}
-	option = { # Yes! Condemn the previous government
-		name = sweden.37.a
-		add_to_variable = { var = radeg_support value = 2 }
-		add_to_variable = { var = lib_support value = 1 }
-	}
-	option = { # No! Don't condemn them
-		name = sweden.37.b
-		add_to_variable = { var = cons_support value = 2 }
 	}
 }
 
-country_event = {
-	id = sweden.38
-	title = sweden.38.t
-	desc = sweden.38.d
-	is_triggered_only = yes
-	immediate = {
-		country_event = { id = sweden.39 days = 3 }
-	}
-	option = { # Yes! Protest the Anlib inclusion
-		name = sweden.38.a
-		add_to_variable = { var = radeg_support value = 3 }
-	}
-	option = { # No! Accept the Anlibs
-		name = sweden.38.b
-		add_to_variable = { var = lib_support value = 2 }
-		add_to_variable = { var = cons_support value = 1 }
-	}
-}
-
-country_event = {
-	id = sweden.39
-	title = sweden.39.t
-	desc = sweden.39.d
-	is_triggered_only = yes
-	immediate = {
-		country_event = { id = sweden.40 days = 3 }
-	}
-	option = { # Push reform hard
-		name = sweden.39.a
-		add_to_variable = { var = lib_support value = 3 }
-	}
-	option = { # Cautious/gradual reform
-		name = sweden.39.b
-		add_to_variable = { var = cons_support value = 3 }
-	}
-
-}
 country_event = {
 	id = sweden.40
 	title = sweden.40.t
@@ -5010,6 +4940,7 @@ country_event = { # The Rights League Bids, "Avsked!"
 		}
 		add_stability = -0.05
 		remove_from_leading_coalition_ss = yes
+		set_country_flag = SWE_ss_kicked_out
 	}
 }
 
@@ -5175,4 +5106,105 @@ country_event = {
 	picture = GFX_report_event_generic_sign_treaty1
 	is_triggered_only = yes
 	option = { name = sweden_europe.5.a }
+}
+
+country_event = { #southwestafrika
+	id = sweden_foreign_policy.1
+	title = sweden_foreign_policy.1.t
+	desc = sweden_foreign_policy.1.d
+	is_triggered_only = yes
+ 
+	option = {
+		name = sweden_foreign_policy.1.a
+		trigger = {
+			has_political_power > 49
+			country_exists = SDW
+			SDW = { is_subject_of = GER }
+		}
+		ai_chance = { base = 80 }
+		add_political_power = -50
+		SDW = { add_ideas = SDW_swedish_interests }
+		GER = { country_event = { id = sweden_foreign_policy.2 days = 5 } }
+	}
+	option = {
+		name = sweden_foreign_policy.1.b
+		ai_chance = { base = 20 }
+		add_political_power = 100
+		add_stability = 0.03
+	}
+}
+ 
+country_event = {
+	id = sweden_foreign_policy.2
+	title = sweden_foreign_policy.2.t
+	desc = sweden_foreign_policy.2.d
+	is_triggered_only = yes
+ 
+	# Offer to sell
+	option = {
+		name = sweden_foreign_policy.2.a
+		ai_chance = { base = 40 }
+		FROM = { country_event = { id = sweden_foreign_policy.3 days = 3 } }
+	}
+	# Pay to keep it
+	option = {
+		name = sweden_foreign_policy.2.b
+		trigger = { has_political_power > 49 }
+		ai_chance = { base = 60 }
+		add_political_power = -50
+		FROM = { country_event = { id = sweden_foreign_policy.5 days = 3 } }
+	}
+}
+ 
+country_event = {
+	id = sweden_foreign_policy.3
+	title = sweden_foreign_policy.3.t
+	desc = sweden_foreign_policy.3.d
+	is_triggered_only = yes
+ 
+	option = {
+		name = sweden_foreign_policy.3.a
+		trigger = {
+			has_political_power > 99
+			country_exists = SDW
+			SDW = { is_subject_of = FROM }
+		}
+		ai_chance = { base = 70 }
+		add_political_power = -100
+		FROM = {
+			add_political_power = 100
+			end_puppet = SDW
+		}
+		puppet = SDW
+		FROM = { country_event = { id = sweden_foreign_policy.4 days = 1 } }
+	}
+	option = {
+		name = sweden_foreign_policy.3.b
+		ai_chance = { base = 30 }
+		FROM = { country_event = { id = sweden_foreign_policy.6 days = 1 } }
+	}
+}
+ 
+country_event = {
+	id = sweden_foreign_policy.4
+	title = sweden_foreign_policy.4.t
+	desc = sweden_foreign_policy.4.d
+	is_triggered_only = yes
+	option = { name = sweden_foreign_policy.4.a }
+}
+ 
+country_event = {
+	id = sweden_foreign_policy.5
+	title = sweden_foreign_policy.5.t
+	desc = sweden_foreign_policy.5.d
+	is_triggered_only = yes
+	option = { name = sweden_foreign_policy.5.a }
+}
+ 
+country_event = {
+	id = sweden_foreign_policy.6
+	title = sweden_foreign_policy.6.t
+	desc = sweden_foreign_policy.6.d
+	is_triggered_only = yes
+	option = { name = sweden_foreign_policy.6.a }
 }

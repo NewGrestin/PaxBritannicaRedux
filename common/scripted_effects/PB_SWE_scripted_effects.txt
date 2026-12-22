@@ -580,7 +580,7 @@ SWE_automation_crisis_calculations = {
 		trans_pp_temp = {
 			value = SWE_crime_violent_rate
 			divide = 100
-			multiply = -1.0
+			multiply = -0.5
 		}
 	}
 	set_variable = { SWE_autocrisis_political_power_gain_variable = trans_pp_temp }
@@ -590,7 +590,7 @@ SWE_automation_crisis_calculations = {
 		trans_stab_unemp_temp = {
 			value = SWE_unemployment_rate
 			subtract = 50000
-			divide = 5000000   # capped contribution: ~0.20 max at 1.05M unemployment
+			divide = 10000000   # ~-0.10 at 1.05M unemployment
 			multiply = -1
 		}
 	}
@@ -598,17 +598,17 @@ SWE_automation_crisis_calculations = {
 		trans_stab_crime_temp = {
 			value = SWE_crime_violent_rate
 			divide = 100
-			multiply = -0.25   # capped contribution: ~-0.25 max at crime_rate = 100
+			multiply = -0.15   # -0.15 at crime_rate = 100
 		}
 	}
 	add_to_temp_variable = { trans_stab_unemp_temp = trans_stab_crime_temp }
 	set_variable = { SWE_autocrisis_total_stability_factor_variable = trans_stab_unemp_temp }
 
-	# safety clamp so no combination of edge-case values can exceed -35%
+	# safety clamp
 	clamp_variable = {
 		var = SWE_autocrisis_total_stability_factor_variable
-		min = -0.35
-		max = 0.10
+		min = -0.20
+		max = 0.05
 	}
 
 	#Consumer Goods
@@ -616,47 +616,57 @@ SWE_automation_crisis_calculations = {
 		trans_congoods_temp = {
 			value = SWE_unemployment_rate
 			subtract = 50000
-			divide = 3000000
+			divide = 10000000
 		}
 	}
 	set_variable = { SWE_autocrisis_consumer_goods_factor_variable = trans_congoods_temp }
+	clamp_variable = {
+		var = SWE_autocrisis_consumer_goods_factor_variable
+		min = -0.02
+		max = 0.15
+	}
 
 	#Food Consumption Factor
 	set_temp_variable = {
 		trans_food_temp = {
 			value = SWE_unemployment_rate
 			subtract = 50000
-			divide = 4000000
+			divide = 8000000
 		}
 	}
 	set_variable = { SWE_autocrisis_food_consumption_variable = trans_food_temp }
+	clamp_variable = {
+		var = SWE_autocrisis_food_consumption_variable
+		min = -0.02
+		max = 0.15
+	}
 
 	#Poverty Growth (SOCDEV_POV_growth_monthly)
 	set_temp_variable = {
-        trans_poverty_unemp_temp = {
-            value = SWE_unemployment_rate
-            subtract = 50000
-            divide = 2000000
-        }
-    }
-    multiply_temp_variable = { trans_poverty_unemp_temp = -1 }
+		trans_poverty_unemp_temp = {
+			value = SWE_unemployment_rate
+			subtract = 50000
+			divide = 4000000
+		}
+	}
+	multiply_temp_variable = { trans_poverty_unemp_temp = -1 }
 
-    set_temp_variable = {
-        trans_poverty_crime_temp = {
-            value = SWE_crime_violent_rate
-            divide = 100
-            multiply = 0.3
-        }
-    }
-    multiply_temp_variable = { trans_poverty_crime_temp = -1 }
+	set_temp_variable = {
+		trans_poverty_crime_temp = {
+			value = SWE_crime_violent_rate
+			divide = 100
+			multiply = 0.15
+		}
+	}
+	multiply_temp_variable = { trans_poverty_crime_temp = -1 }
 
-    add_to_temp_variable = { trans_poverty_unemp_temp = trans_poverty_crime_temp }
-    set_variable = { SWE_autocrisis_poverty_variable = trans_poverty_unemp_temp }
-    clamp_variable = {
-        var = SWE_autocrisis_poverty_variable
-        min = -0.8
-        max = 0
-    }
+	add_to_temp_variable = { trans_poverty_unemp_temp = trans_poverty_crime_temp }
+	set_variable = { SWE_autocrisis_poverty_variable = trans_poverty_unemp_temp }
+	clamp_variable = {
+		var = SWE_autocrisis_poverty_variable
+		min = -0.4
+		max = 0
+	}
 }
 
 
@@ -669,7 +679,7 @@ SWE_affarsimperium_calculations = {
 		trans_congoods_auto_temp = {
 			value = SWE_automation_level
 			divide = 100
-			multiply = -0.2
+			multiply = -0.08
 		}
 	}
 	set_temp_variable = {
@@ -677,7 +687,7 @@ SWE_affarsimperium_calculations = {
 			value = SWE_affarsimperium_unity
 			subtract = 50
 			divide = 100
-			multiply = -0.1
+			multiply = -0.06
 		}
 	}
 	add_to_temp_variable = { trans_congoods_auto_temp = trans_congoods_unity_temp }
@@ -691,7 +701,7 @@ SWE_affarsimperium_calculations = {
 		trans_factory_auto_temp = {
 			value = SWE_automation_level
 			divide = 100
-			multiply = 0.2
+			multiply = 0.1
 		}
 	}
 	set_temp_variable = {
@@ -699,7 +709,7 @@ SWE_affarsimperium_calculations = {
 			value = SWE_affarsimperium_unity
 			subtract = 50
 			divide = 100
-			multiply = 0.3
+			multiply = 0.15
 		}
 	}
 	add_to_temp_variable = { trans_factory_auto_temp = trans_factory_unity_temp }
@@ -713,7 +723,7 @@ SWE_affarsimperium_calculations = {
 		trans_efficiency_cap_auto_temp = {
 			value = SWE_automation_level
 			divide = 100
-			multiply = 0.1
+			multiply = 0.05
 		}
 	}
 	set_temp_variable = {
@@ -721,7 +731,7 @@ SWE_affarsimperium_calculations = {
 			value = SWE_affarsimperium_unity
 			subtract = 50
 			divide = 100
-			multiply = 0.15
+			multiply = 0.08
 		}
 	}
 	add_to_temp_variable = { trans_efficiency_cap_auto_temp = trans_efficiency_cap_unity_temp }
@@ -735,7 +745,7 @@ SWE_affarsimperium_calculations = {
 		trans_efficiency_growth_auto_temp = {
 			value = SWE_automation_level
 			divide = 100
-			multiply = 0.15
+			multiply = 0.08
 		}
 	}
 	set_temp_variable = {
@@ -743,7 +753,7 @@ SWE_affarsimperium_calculations = {
 			value = SWE_affarsimperium_unity
 			subtract = 50
 			divide = 100
-			multiply = 0.15
+			multiply = 0.08
 		}
 	}
 	add_to_temp_variable = { trans_efficiency_growth_auto_temp = trans_efficiency_growth_unity_temp }
@@ -757,7 +767,7 @@ SWE_affarsimperium_calculations = {
 		trans_efficiency_retention_auto_temp = {
 			value = SWE_automation_level
 			divide = 100
-			multiply = 0.1
+			multiply = 0.05
 		}
 	}
 	set_temp_variable = {
@@ -765,7 +775,7 @@ SWE_affarsimperium_calculations = {
 			value = SWE_affarsimperium_unity
 			subtract = 50
 			divide = 100
-			multiply = 0.2
+			multiply = 0.1
 		}
 	}
 	add_to_temp_variable = { trans_efficiency_retention_auto_temp = trans_efficiency_retention_unity_temp }
@@ -780,14 +790,14 @@ SWE_affarsimperium_calculations = {
 			value = SWE_affarsimperium_unity
 			subtract = 50
 			divide = 100
-			multiply = 0.3
+			multiply = 0.15
 		}
 	}
 	set_temp_variable = {
 		trans_construction_auto_temp = {
 			value = SWE_automation_level
 			divide = 100
-			multiply = 0.15
+			multiply = 0.08
 		}
 	}
 	add_to_temp_variable = { trans_construction_unity_temp = trans_construction_auto_temp }
@@ -802,14 +812,14 @@ SWE_affarsimperium_calculations = {
 			value = SWE_affarsimperium_unity
 			subtract = 50
 			divide = 100
-			multiply = 0.3
+			multiply = 0.15
 		}
 	}
 	set_temp_variable = {
 		trans_resources_auto_temp = {
 			value = SWE_automation_level
 			divide = 100
-			multiply = 0.1
+			multiply = 0.05
 		}
 	}
 	add_to_temp_variable = { trans_resources_unity_temp = trans_resources_auto_temp }
@@ -824,14 +834,14 @@ SWE_affarsimperium_calculations = {
 			value = SWE_affarsimperium_unity
 			subtract = 50
 			divide = 100
-			multiply = 0.2
+			multiply = 0.16
 		}
 	}
 	set_temp_variable = {
 		trans_stab_auto_temp = {
 			value = SWE_automation_level
 			divide = 100
-			multiply = -0.15
+			multiply = -0.1
 		}
 	}
 	add_to_temp_variable = { trans_stab_unity_temp = trans_stab_auto_temp }
@@ -854,16 +864,16 @@ SWE_affarsimperium_calculations = {
 
 	# ============================================================
 	# INDUSTRIAL HEALTH GROWTH MONTHLY (SOCDEV_IND_growth_monthly)
-	# 0 Automation / 50 Unity   = +0.00
-	# 50 Automation / 50 Unity  = +0.20
-	# 100 Automation / 50 Unity = +0.40
-	# 100 Automation / 100 Unity = +0.80
+	# 0 Automation / 50 Unity    = +0.00
+	# 50 Automation / 50 Unity   = +0.075
+	# 100 Automation / 50 Unity  = +0.15
+	# 100 Automation / 100 Unity = +0.25
 	# ============================================================
 	set_temp_variable = {
 		trans_ind_growth_auto_temp = {
 			value = SWE_automation_level
 			divide = 100
-			multiply = 0.2
+			multiply = 0.15
 		}
 	}
 	set_temp_variable = {
@@ -871,7 +881,7 @@ SWE_affarsimperium_calculations = {
 			value = SWE_affarsimperium_unity
 			subtract = 50
 			divide = 50
-			multiply = 0.2
+			multiply = 0.1
 		}
 	}
 	add_to_temp_variable = { trans_ind_growth_auto_temp = trans_ind_growth_unity_temp }
@@ -885,7 +895,7 @@ SWE_affarsimperium_calculations = {
 		trans_econ_growth_auto_temp = {
 			value = SWE_automation_level
 			divide = 100
-			multiply = 0.15
+			multiply = 0.1
 		}
 	}
 	set_temp_variable = {
@@ -893,7 +903,7 @@ SWE_affarsimperium_calculations = {
 			value = SWE_affarsimperium_unity
 			subtract = 50
 			divide = 50
-			multiply = 0.25
+			multiply = 0.12
 		}
 	}
 	add_to_temp_variable = { trans_econ_growth_auto_temp = trans_econ_growth_unity_temp }
