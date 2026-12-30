@@ -627,7 +627,7 @@ shared_focus = {
 	y = 4
 
 	completion_reward = {
-		every_army_leader = { remove_unit_leader_trait = trait_SCA_Traumatized_By_The_Trek }
+		every_army_leader = { remove_unit_leader_trait = SCA_traumatized_by_trek }
 		custom_effect_tooltip = tooltip_white_line
 		SCA_Decrease_Deg_Tier_Progress = yes
 		custom_effect_tooltip = tooltip_white_line
@@ -733,7 +733,7 @@ shared_focus = {
 	y = 4
 
 	completion_reward = {
-		SD_MIL_growth_progress_small = yes
+		SD_MIL_growth_progress_high = yes
 		custom_effect_tooltip = tooltip_white_line
 		SCA_Decrease_Deg_Tier_Progress = yes
 		custom_effect_tooltip = tooltip_white_line
@@ -1044,7 +1044,7 @@ shared_focus = {
 		SD_IND_growth_progress_small = yes
 		custom_effect_tooltip = tooltip_white_line
 		modify_building_resources = {
-			building = farm
+			building = agroponics_complex
 			resource = grain
 			amount = -1
 		}
@@ -1583,10 +1583,6 @@ shared_focus = {
 				days > 100
 			}
 		}
-		has_country_flag = {
-			flag = SCA_Builders_Of_A_Better_Tomorrow_flag
-			days > 100
-		}
 	}
 
 	search_filters = {FOCUS_FILTER_RESEARCH}
@@ -1737,17 +1733,25 @@ shared_focus = {
 			category = naval_equipment
 		}
 		custom_effect_tooltip = tooltip_white_line
-		create_navy_leader = {
-			name = "Howard Benson"
-			picture = "Portrait_SCA_Howard_Benson.dds"
-			traits = {  }
-			skill = 2
+		SCA_howard_benson = {
+			add_naval_commander_role = {
+				traits = { blockade_runner }
+				skill = 2
+				attack_skill = 2
+				defense_skill = 2
+				maneuvering_skill = 1
+				coordination_skill = 2
+			}
 		}
-		create_navy_leader = {
-			name = "Robert Hayler"
-			picture = "Portrait_SCA_Robert_Hayler.dds"
-			traits = { superior_tactician  }
-			skill = 3
+		SCA_robert_hayler = {
+			add_naval_commander_role = {
+				traits = { ironside superior_tactician }
+				skill = 4
+				attack_skill = 3
+				defense_skill = 4
+				maneuvering_skill = 3
+				coordination_skill = 4
+			}
 		}
 		custom_effect_tooltip = tooltip_white_line
 		navy_experience = 50
@@ -2207,9 +2211,61 @@ shared_focus = {
 	prerequisite = {
 		focus = SCA_establish_the_comittee_for_state_security
 	}
-	available = {
-		
+
+	available = { 
+		AND = {
+			if = {
+				limit = {
+					AME = { exists = yes }
+				}
+				custom_trigger_tooltip = {
+					tooltip = SCA_Reveal_Ourselves_tt
+					PB_Wild_West_Unification_States = yes
+					SCA = {
+						is_neighbor_of = AME
+					}
+				}
+			}
+			else = {
+				custom_trigger_tooltip = {
+					tooltip = SCA_Reveal_Ourselves_alt_tt
+					PB_Wild_West_Unification_States = yes
+					any_country = {
+						limit = { is_rival_american_government = yes }
+						SCA = {
+							is_neighbor_of = PREV
+						}	
+					}
+				}
+			}
+			custom_trigger_tooltip = {
+				tooltip = SCA_Reveal_Ourselves_2_tt
+				NVI = { exists = no }
+				NWA = { exists = no }
+				TAB = { exists = no }
+				DES = { exists = no }
+				FRE = { exists = no }
+				SHO = { exists = no }
+				NEV = { exists = no }
+				APA = { exists = no }
+				STA = { exists = no }
+				DER = { exists = no }
+				CMC = { exists = no }
+				GRN = { exists = no }
+				NRT = { exists = no }
+				KLL = { exists = no }
+				MRN = { exists = no }
+				OSA = { exists = no }
+				NDX = { exists = no }
+				SCA = {
+					OR = {
+						is_neighbor_of = var:360.owner
+					}
+				}
+			}
+		}
 	}
+	
 
     search_filters = {FOCUS_FILTER_ANNEXATION}
 	search_filters = {FOCUS_FILTER_ARMY}
@@ -2217,19 +2273,37 @@ shared_focus = {
 	
 	x = 24
 	y = 2
-
+	on_select = {
+		country_event = { 
+			id = SCA.23
+			days = 1
+		} 
+		if = {
+			limit = { 
+				AME = { exists = yes }
+			}
+			AME = {
+				country_event = { id = SCA.22 days = 1 }
+			}
+		}
+		
+	}
 	completion_reward = {
 		add_ideas = PB_SCA_Sic_Semper_Tyrannis
 		custom_effect_tooltip = SCA_Semper_Tyrannis_tt
 		custom_effect_tooltip = tooltip_white_line
-		unlock_decision_tooltip = SCA_Reveal_Ourselves
+		hidden_effect = { 
+			activate_targeted_decision = {
+				target = var:360.owner
+				decision = SCA_Reveal_Ourselves
+			}
+		}
 		custom_effect_tooltip = tooltip_white_line
 		add_manpower = 100000
-		custom_effect_tooltip = SCA_Semper_Tyrannis_2_tt
 		custom_effect_tooltip = tooltip_white_line
 		every_state = { 
 			limit = {
-				is_core_of = AME
+				is_america = yes
 			}
 			add_claim_by = SCA
 		}
@@ -2241,10 +2315,7 @@ shared_focus = {
 			add_attack = 1
 		} 
 		custom_effect_tooltip = tooltip_white_line
-		country_event = { 
-			id = SCA.23
-			days = 1
-		} 
+		
 		set_variable = { SCA_order_manpower = 2500 }
 		set_variable = { SCA_order_guns = 499 }
 		set_variable = { SCA_bring_order_cost = 25 }
@@ -2253,6 +2324,86 @@ shared_focus = {
 		multiply_variable = { SCA_order_manpower_neg = -1 }
 		set_variable = { SCA_order_guns_neg = SCA_order_guns }
 		multiply_variable = { SCA_order_guns_neg = -1 }
+
+		set_country_flag = SCA_Disable_Sleeping_Giant
+		custom_effect_tooltip = SCA_Reveal_Ourselves_3_tt
+		add_political_power = 100
+
+		# Declare war based on whoever actually owns state 360
+		if = {
+			limit = {
+				AME = { exists = yes }
+			}
+			declare_war_on = {
+				target = AME
+				type = annex_everything
+			}
+			if = {
+				limit = {
+					imperial_civil_war_ongoing = yes
+				}
+				declare_war_on = {
+					target = ENG
+					type = annex_everything
+				}
+			}
+
+			add_ideas = PB_SCA_Second_American_Revolution
+
+			AME = {
+				add_ideas = PB_SCA_Second_American_Revolution
+			}
+			
+
+			if = {
+				limit = {
+					AME = { is_subject_of = ENG }
+				}
+				ENG = {
+					add_ideas = PB_SCA_Second_American_Revolution_for_Britian
+				}
+			}
+			hidden_effect = {
+				news_event = { id = PBNews.230 days = 1 }
+			}
+			every_country = {
+				limit ={
+					is_rival_american_government = yes
+				}
+				add_ideas = PB_SCA_Second_American_Revolution
+				SCA = {	
+					activate_targeted_decision = {
+						decision = SCA_destroy_rivals
+						target = PREV.PREV
+					}
+				}
+			}
+		}
+		else = {
+			every_country = {
+				limit ={
+					is_rival_american_government = yes
+				}
+				add_ideas = PB_SCA_Second_American_Revolution
+				SCA = {	
+					activate_targeted_decision = {
+						decision = SCA_destroy_rivals
+						target = PREV.PREV
+					}
+				}
+			}
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = 100000
+				}
+			}
+		}
 	}
 }
 
@@ -2316,30 +2467,37 @@ shared_focus = {
 			random_army_leader = { 
 				limit = {
 					is_field_marshal = no
-					OR = {
-						is_leading_army = yes
-						is_leading_army = no
-					}
 					NOT = {
-						has_trait = trait_AME_British_Loyalties
+						has_trait = AME_british_loyalties
 					}
 				}
-				add_unit_leader_trait = trait_SCA_Defected_From_The_UC
+				add_unit_leader_trait = SCA_defector_UC
 				set_nationality = SCA
 			}
 			random_army_leader = { 
 				limit = {
 					is_field_marshal = no
-					OR = {
-						is_leading_army = yes
-						is_leading_army = no
-					}
 					NOT = {
-						has_trait = trait_AME_British_Loyalties
+						has_trait = AME_british_loyalties
 					}
 				}
-				add_unit_leader_trait = trait_SCA_Defected_From_The_UC
+				add_unit_leader_trait = SCA_defector_UC
 				set_nationality = SCA
+			}
+			}
+			custom_effect_tooltip = SCA_haw_haw_general_add_tt
+			hidden_effect = {
+			create_corps_commander = {
+				name = AME_haw_haw
+				portrait_path = "gfx/leaders/AME/Portrait_AME_haw_haw.dds"
+				traits = {
+					politically_connected SCA_defector_UC
+				}
+				skill = 1
+				attack_skill = 2
+				defense_skill = 1
+				planning_skill = 3
+				logistics_skill = 2
 			}
 		}
 	}
@@ -2585,7 +2743,14 @@ shared_focus = {
 	cost = 30
 
 	available = {
-		always = no
+		owns_state = 361
+		AME = { exists = no }
+		has_war = no
+		NOT = { 
+			any_country = {
+				is_rival_american_government = yes 
+			}
+		}
 	}
 
 	search_filters = {FOCUS_FILTER_POLITICAL}
@@ -2594,6 +2759,37 @@ shared_focus = {
 	y = 0
 
 	completion_reward = {
+		hidden_effect = { 
+			news_event = { id = PBNews.81 days = 1 }
+			country_event = { id = SCA.24 days = 1 }
+
+			remove_ideas = PB_SCA_Fear_And_Chaos
+			remove_ideas = PB_SCA_Mobolize_The_Workers
+			remove_ideas = PB_SCA_The_Great_Leap_Forward_Idea
+			remove_ideas = PB_SCA_The_Dead_March_West
+			remove_ideas = PB_SCA_The_Dead_March_West_2
+			remove_ideas = PB_SCA_Sic_Semper_Tyrannis
+			remove_ideas = PB_SCA_Sic_Semper_Tyrannis_1
+			remove_ideas = PB_SCA_Sic_Semper_Tyrannis_2
+
+			set_temp_variable = { temp_culture = 128 }
+			PB_Cultures_add_accepted_culture = yes
+			set_temp_variable = { temp_culture = 129 }
+			PB_Cultures_add_accepted_culture = yes
+			set_temp_variable = { temp_culture = 156 }
+			PB_Cultures_add_accepted_culture = yes
+			set_temp_variable = { temp_culture = 134 }
+			PB_Cultures_add_accepted_culture = yes
+			set_temp_variable = { temp_culture = 131 }
+			PB_Cultures_add_accepted_culture = yes
+			set_temp_variable = { temp_culture = 132 }
+			PB_Cultures_add_accepted_culture = yes
+		}
+		set_capital = { state = 361 }
+		custom_effect_tooltip = tooltip_white_line
+		custom_effect_tooltip = SCA_war_is_a_racket_tt
+		custom_effect_tooltip = tooltip_white_line
+		exempt_demob = yes
 	}
 }
 
@@ -2989,6 +3185,20 @@ shared_focus = {
 
 	completion_reward = {
 		add_threat = 1
+		hidden_effect = { 
+			activate_targeted_decision = {
+				target = THIS
+				decision = SCA_attack_cuba
+			}
+			activate_targeted_decision = {
+				target = THIS
+				decision = SCA_attack_haiti
+			}
+			activate_targeted_decision = {
+				target = THIS
+				decision = SCA_blockade_carribean
+			}
+		}
 		unlock_decision_tooltip = SCA_attack_cuba
 		unlock_decision_tooltip = SCA_attack_haiti
 		custom_effect_tooltip = tooltip_white_line
@@ -3090,7 +3300,7 @@ shared_focus = {
 
 shared_focus = {
 	id = SCA_from_one_many
-	icon = GFX_goal_PB_SCA_Military_Operation_Central_America
+	icon = generic_republic_of_equals
 	cost = 30
 
 	relative_position_id = SCA_the_collosus_of_the_west
@@ -3127,7 +3337,7 @@ shared_focus = {
 
 shared_focus = {
 	id = SCA_from_many_one
-	icon = GFX_goal_PB_SCA_Military_Operation_Central_America
+	icon = GFX_Focus_PB_Socialist_Government
 	cost = 30
 
 	relative_position_id = SCA_the_collosus_of_the_west
@@ -3272,7 +3482,7 @@ shared_focus = {
 
 shared_focus = {
 	id = SCA_send_volunteers_overseas
-	icon = GFX_goal_PB_SCA_Purchase_Greenland
+	icon = GFX_goal_PB_SCA_Revolution_No_Matter_The_Cost
 	cost = 30
 
 	relative_position_id = SCA_the_collosus_of_the_west

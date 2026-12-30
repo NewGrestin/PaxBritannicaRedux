@@ -1,0 +1,900 @@
+﻿##################
+# Danish Events
+##################
+
+add_namespace = denmark
+add_namespace = denmark_britain
+add_namespace = denmark_russia
+add_namespace = denmark_germany
+add_namespace = denmark_sweden
+add_namespace = denmark_france
+add_namespace = denmark_agenda
+
+	country_event = {
+		id = denmark_agenda.1
+		hidden = yes
+		is_triggered_only = yes
+
+		immediate = {
+			if = {
+				limit = {
+					has_global_flag = DEN_agenda_active
+					NOT = { has_country_flag = DEN_voted_yes }
+					NOT = { has_country_flag = DEN_voted_no }
+				}
+				activate_targeted_decision = {
+					target = NOR
+					decision = DEN_agenda_vote_support
+				}
+				activate_targeted_decision = {
+					target = NOR
+					decision = DEN_agenda_vote_oppose
+				}
+			}
+		}
+
+		option = {
+			name = denmark_agenda.1.a
+		}
+	}
+
+	country_event = {
+		id = denmark_agenda.2
+		title = denmark_agenda.2.t
+		desc = denmark_agenda.2.d
+		picture = GFX_report_event_generic_sign_treaty1
+
+		is_triggered_only = yes
+
+		option = {
+			name = denmark_agenda.2.a # Agree
+			ai_chance = { base = 1 }
+
+			event_target:DEN_agenda_proposer = {
+				set_country_flag = DEN_agenda_DEN_agreed
+				set_country_flag = DEN_agenda_DEN_responded
+				if = {
+					limit = {
+						has_country_flag = DEN_agenda_DEN_responded
+						has_country_flag = DEN_agenda_NOR_responded
+					}
+					country_event = { id = denmark_agenda.4 }
+				}
+			}
+		}
+
+		option = {
+			name = denmark_agenda.2.b # Refuse
+			ai_chance = { base = 0 }
+
+			event_target:DEN_agenda_proposer = {
+				set_country_flag = DEN_agenda_DEN_responded
+				if = {
+					limit = {
+						has_country_flag = DEN_agenda_DEN_responded
+						has_country_flag = DEN_agenda_NOR_responded
+					}
+					country_event = { id = denmark_agenda.4 }
+				}
+			}
+		}
+	}
+
+	country_event = {
+		id = denmark_agenda.3
+		title = denmark_agenda.3.t
+		desc = denmark_agenda.3.d
+		picture = GFX_report_event_generic_sign_treaty1
+
+		is_triggered_only = yes
+
+		option = {
+			name = denmark_agenda.3.a # Agree
+			ai_chance = { base = 1 }
+
+			event_target:DEN_agenda_proposer = {
+				set_country_flag = DEN_agenda_NOR_agreed
+				set_country_flag = DEN_agenda_NOR_responded
+				if = {
+					limit = {
+						has_country_flag = DEN_agenda_DEN_responded
+						has_country_flag = DEN_agenda_NOR_responded
+					}
+					country_event = { id = denmark_agenda.4 }
+				}
+			}
+		}
+
+		option = {
+			name = denmark_agenda.3.b # Refuse
+			ai_chance = { base = 0 }
+
+			event_target:DEN_agenda_proposer = {
+				set_country_flag = DEN_agenda_NOR_responded
+				if = {
+					limit = {
+						has_country_flag = DEN_agenda_DEN_responded
+						has_country_flag = DEN_agenda_NOR_responded
+					}
+					country_event = { id = denmark_agenda.4 }
+				}
+			}
+		}
+	}
+
+	country_event = {
+		id = denmark_agenda.4
+		title = denmark_agenda.4.t
+		desc = denmark_agenda.4.d
+		desc = {
+			trigger = { has_country_flag = DEN_agenda_DEN_agreed }
+			text = denmark_agenda.4.d_den_yes
+		}
+		desc = {
+			trigger = { NOT = { has_country_flag = DEN_agenda_DEN_agreed } }
+			text = denmark_agenda.4.d_den_no
+		}
+		desc = {
+			trigger = { has_country_flag = DEN_agenda_NOR_agreed }
+			text = denmark_agenda.4.d_nor_yes
+		}
+		desc = {
+			trigger = { NOT = { has_country_flag = DEN_agenda_NOR_agreed } }
+			text = denmark_agenda.4.d_nor_no
+		}
+		picture = GFX_report_event_generic_sign_treaty1
+
+		is_triggered_only = yes
+
+		# Both agreed
+		option = {
+			name = denmark_agenda.4.a
+			trigger = {
+				has_country_flag = DEN_agenda_DEN_agreed
+				has_country_flag = DEN_agenda_NOR_agreed
+			}
+			DEN = { 
+				every_enemy_country = {
+					limit = { 
+						is_valid_peace_target = yes
+					}
+					white_peace_with_PREV = yes
+				}
+			}
+			DEN_peace_effect = yes
+
+			clr_country_flag = DEN_agenda_DEN_agreed
+			clr_country_flag = DEN_agenda_NOR_agreed
+			clr_country_flag = DEN_agenda_DEN_responded
+			clr_country_flag = DEN_agenda_NOR_responded
+		}
+
+		# At least one refused
+		option = {
+			name = denmark_agenda.4.b
+			trigger = {
+				OR = {
+					NOT = { has_country_flag = DEN_agenda_DEN_agreed }
+					NOT = { has_country_flag = DEN_agenda_NOR_agreed }
+				}
+			}
+			if = {
+				limit = {
+					NOT = { has_country_flag = DEN_agenda_NOR_agreed }
+				}
+				activate_targeted_decision = {
+					target = NOR
+					decision = DEN_propose_agenda_7
+				}
+			}
+
+			clr_country_flag = DEN_agenda_DEN_agreed
+			clr_country_flag = DEN_agenda_NOR_agreed
+			clr_country_flag = DEN_agenda_DEN_responded
+			clr_country_flag = DEN_agenda_NOR_responded
+		}
+	}
+
+	country_event = { #Danish Revolution
+		id = denmark.1
+		title = denmark.1.t
+		desc = denmark.1.d
+		picture = GFX_report_PB_Paris_Event
+
+		is_triggered_only = yes
+
+		fire_only_once = yes
+		immediate = {
+			hidden_effect = {
+				set_variable = { global.DEN_Agenda = 0 }
+				set_variable = { global.DEN_Agenda_Yes = 0 }
+				set_variable = { global.DEN_Agenda_No = 0 }
+				set_variable = { global.DEN_Agenda_Eligible = 0 }
+				set_variable = { global.DEN_Agenda_Timer = 0 }
+				set_variable = {
+					var = global.DEN_Coalition_Unity
+					value = 65
+					tooltip = DEN_coalition_unity_growth
+				}
+				DEN_concert_support_calculations = yes
+				clamp_variable = {
+					var = global.DEN_Coalition_Unity
+					min = 0
+					max = 100
+				}
+				set_variable = {
+					var = NOR.NOR_Influence
+					value = 50
+					tooltip = DEN_influence_growth
+				}
+				every_country = {
+					limit = {
+						OR = {
+							tag = SWE
+							tag = RUS
+							tag = GER
+							tag = ENG
+							tag = FRA
+						}
+					}
+					country_event = { id = denmark.3 days = 6 }
+				}
+			}
+		}
+		option = { #
+			name = denmark.1.a
+			news_event = PBNews.394
+			NOR = {
+				add_dynamic_modifier = { modifier = DEN_concert_support }
+			}
+			DEN = { 
+				load_oob = "DEN_revolution"
+				clear_spheres = yes
+				remove_ideas = PB_DEN_naive_arrogance
+				add_ideas = PB_DEN_jacobinism
+				peace_out_non_neighbours_after_leaving_faction = yes
+				add_ideas = PB_revolutionary_republic
+				set_cosmetic_tag = DEN_jacobin
+				set_politics = {
+					ruling_party = jc
+					elections_allowed = no
+				}
+				set_popularities = {
+					ni = 6
+					ds = 11
+					rc = 8
+					cn = 0
+					lb = 8
+					an = 6
+					ss = 30
+					jc = 31
+				}
+				#retire_character = DEN_wilhelm_i
+			}
+
+			if = {
+				limit = {
+					DEN = { is_in_faction_with = FRA }
+					OR = {
+						has_country_flag = FRA_herbenville_leader
+						has_country_flag = FRA_doriot_leader
+					}
+				}
+				DEN = {
+					leave_faction = yes
+				}
+				NOR = { 
+					leave_faction = yes
+				}
+				leave_faction = yes
+				FRA = { 
+					country_event = { id = denmark.4 days = 1 }
+				}
+			}
+			else = {
+				if = {
+					limit = {
+						DEN = { is_in_faction = yes }
+					}
+					DEN = {
+						leave_faction = yes
+					}
+				}
+			}
+
+			if = { 
+				limit = { 
+					NOR = { 
+						exists = yes
+					}
+				}
+				DEN = { 
+					NOR = { 
+						end_puppet = PREV
+					}
+					declare_war_on = { 
+						target = NOR 
+						type = annex_everything
+					}
+				}
+				
+				NOR = { 
+					set_province_controller = 316
+					set_province_controller = 394
+					set_province_controller = 6235
+					set_province_controller = 3206
+					set_province_controller = 3341
+					load_oob = "NOR_reaction"
+				}
+			}
+			
+			set_global_flag = DEN_revolution
+			country_event = { id = denmark.2 days = 3 }
+			set_global_flag = DANISH_BELTS_STRAIT_BLOCKED
+			ai_chance = {
+				base = 50
+			}
+		}
+	}
+	country_event = {#The Danish Kongetro
+		id = denmark.2
+		title = denmark.2.t
+		desc = denmark.2.d
+		picture = GFX_report_PB_Paris_Event
+
+		is_triggered_only = yes
+
+		fire_only_once = yes
+
+		option = { #
+			name = denmark.2.a
+			
+			ai_chance = {
+				base = 50
+			}
+			
+
+		}
+	}
+	country_event = {#Danish Crisis
+		id = denmark.3
+		title = denmark.3.t
+		desc = denmark.3.d
+		picture = GFX_report_PB_Paris_Event
+
+		is_triggered_only = yes
+		option = { #Aide the Danes
+			name = denmark.3.c
+			trigger = { 
+				OR = {
+					has_government = jc
+					has_country_flag = FRA_herbenville_counter_coup_happened
+					has_country_flag = FRA_doriot_coup_succeeded
+				}
+			}
+			ai_chance = {
+				base = 50
+				modifier = {
+					factor = 10
+					OR = {
+						has_country_flag = FRA_maurras_survived_coup
+						has_country_flag = FRA_herbenville_counter_coup_happened
+					}
+				}
+			}
+			if = {
+				limit = { 
+					tag = FRA
+				}
+				custom_effect_tooltip = FRA_alliance_with_denmark_tt_2
+				set_country_flag = DEN_supports_jacobins
+			}
+		}
+		option = { # ONWARDS!
+			name = denmark.3.a
+			
+			ai_chance = {
+				base = 50
+			}
+			activate_targeted_decision = {
+				target = NOR
+				decision = DEN_send_equipment_NOR
+			}
+			activate_targeted_decision = {
+				target = NOR
+				decision = DEN_promote_unity
+			}
+			activate_targeted_decision = {
+				target = NOR
+				decision = DEN_undermine_unity
+			}
+			activate_targeted_decision = {
+				target = NOR
+				decision = DEN_undermine_norwegian_influence
+			}
+			activate_targeted_decision = {
+				target = NOR
+				decision = DEN_increase_influence
+			}
+			activate_targeted_decision = {
+				target = NOR
+				decision = DEN_propose_agenda_1
+			}
+			activate_targeted_decision = {
+				target = NOR
+				decision = DEN_propose_agenda_2
+			}
+			activate_targeted_decision = {
+				target = NOR
+				decision = DEN_propose_agenda_3
+			}
+			activate_targeted_decision = {
+				target = NOR
+				decision = DEN_propose_agenda_4
+			}
+			activate_targeted_decision = {
+				target = NOR
+				decision = DEN_propose_agenda_5
+			}
+			if = {
+				limit = {
+					OR = { 
+						tag = SWE
+						tag = GER
+						tag = SWE
+					}
+				}
+				activate_targeted_decision = {
+					target = DEN
+					decision = DEN_seize_bornholm
+				}
+			}
+			if = { 
+				limit = {
+					tag = GER
+				}
+				country_event = { id = denmark_germany.2 days = 23 }
+			}
+			if = {
+				limit = { 
+					tag = ENG 
+				}
+				country_event = { id = denmark_britain.1 days = 14 }
+			}
+			set_country_flag = DEN_supports_counterrev
+		}
+		option = { # We'd rather not.
+			name = denmark.3.b
+			
+			ai_chance = {
+				base = 0
+			}
+			set_country_flag = DEN_revolution_opt_out
+		}
+	}
+	country_event = { #DANISH-BELTS CRISIS
+		id = denmark.4
+		title = denmark.4.t
+		desc = denmark.4.d
+		picture = GFX_report_PB_Paris_Event
+
+		is_triggered_only = yes
+
+		fire_only_once = yes
+
+		option = { #Re-admit Denmark
+			name = denmark.4.a
+			trigger = {
+				DEN = { exists = yes }
+			}
+			add_to_faction = DEN
+			ai_chance = {
+				base = 30
+				modifier = {
+					factor = 10
+					OR = {
+						has_country_flag = FRA_maurras_survived_coup
+						has_country_flag = FRA_herbenville_counter_coup_happened
+					}
+				}
+			}
+		}
+
+		option = { #Re-admit Norway
+			name = denmark.4.b
+			trigger = {
+				NOR = { exists = yes }
+			}
+			add_to_faction = NOR
+			ai_chance = {
+				base = 70
+			}
+		}
+		
+		option = { #Of no concern to us!
+			name = denmark.4.c
+		}
+	}
+	country_event = { #King is Killed!
+		id = denmark.5
+		title = denmark.5.t
+		desc = denmark.5.d
+		picture = GFX_report_PB_Paris_Event
+
+		is_triggered_only = yes
+
+		fire_only_once = yes
+
+		option = { #He dies!
+			name = denmark.5.b
+			add_stability = -0.2
+			NOR_wilhelm_i = {
+				kill_character = yes
+			}
+			set_country_flag = NOR_regency
+			NOR_emergency_regency_committe = {
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = NI_VARIANT_07
+					}
+				}
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = DS_VARIANT_06
+					}
+				}
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = RC_VARIANT_03
+					}
+				}
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = AN_VARIANT_01
+					}
+				}
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = CN_VARIANT_02
+					}
+				}
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = LB_VARIANT_08
+					}
+				}
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						ideology = SS_VARIANT_11
+					}
+				}
+				add_to_variable = {
+					var = NOR.NOR_Influence
+					value = -50
+					tooltip = DEN_influence_decline
+				}
+				add_to_variable = {
+					var = global.DEN_Coalition_Unity
+					value = -30
+					tooltip = DEN_coalition_unity_decline
+				}
+				DEN_concert_support_calculations = yes
+			}
+		}
+		
+	}
+
+	country_event = {#Revolution Spreads to Norway
+		id = denmark.6
+		title = denmark.6.t
+		desc = denmark.6.d
+		picture = GFX_report_PB_Paris_Event
+
+		fire_only_once = yes
+		trigger = {
+			tag = NOR
+			has_global_flag = DEN_revolution
+			check_variable = { NOR.NOR_Influence < 20 }
+		}
+		option = { #
+			name = denmark.6.a
+			
+			ai_chance = {
+				base = 50
+			}
+			DEN = { load_oob = "DEN_revolution_north" }
+
+		}
+		after = {
+			country_event = { id = denmark.5 days = 3 }
+		}
+	}
+	
+	country_event = {#Sweden Seizes Bornholm
+		id = denmark.7
+		title = denmark.7.t
+		desc = denmark.7.d
+		picture = GFX_report_PB_Paris_Event
+		is_triggered_only = yes
+		option = { # Condemn the seizure!
+			name = denmark.7.a
+			
+			ai_chance = {
+				base = 50
+			}
+			FROM = { 
+				country_event = { id = denmark.8 hours = 7 }
+			}
+			effect_tooltip = {
+				add_to_variable = {
+					var = global.DEN_Coalition_Unity
+					value = -3
+					tooltip = DEN_coalition_unity_decline
+				}
+			}
+		}
+		option = { # do nothing know nothing man
+			name = denmark.7.b
+
+			
+		}
+	}
+	
+	country_event = {#Opposition to bornholm seizure
+		id = denmark.8
+		title = denmark.8.t
+		desc = denmark.8.d
+		picture = GFX_report_PB_Paris_Event
+		is_triggered_only = yes
+		option = { # Yuh yoh!
+			name = denmark.8.a
+			
+			ai_chance = {
+				base = 50
+			}
+			add_to_variable = {
+				var = global.DEN_Coalition_Unity
+				value = -3
+				tooltip = DEN_coalition_unity_decline
+			}
+			DEN_concert_support_calculations = yes
+		}
+		option = { #back down!
+			ai_chance = {
+				base = 50
+			}
+			add_to_variable = {
+				var = global.DEN_Coalition_Unity
+				value = 3
+				tooltip = DEN_coalition_unity_growth
+			}
+			DEN_concert_support_calculations = yes
+			set_country_flag = DEN_cancel_bornholm
+		}
+	}
+
+	country_event = {
+		id = denmark_britain.1
+		title = denmark_britain.1.t
+		desc = denmark_britain.1.d
+		picture = GFX_report_event_generic
+		is_triggered_only = yes
+	
+		option = {
+			name = denmark_britain.1.a
+			activate_targeted_decision = {
+				target = DEN
+				decision = ENG_baltic_project
+			}
+		}
+		option = {
+			name = denmark_britain.1.b
+			add_to_variable = {
+				var = global.DEN_Coalition_Unity
+				value = 5
+				tooltip = DEN_coalition_unity_growth
+			}
+			DEN_concert_support_calculations = yes
+		}
+	}
+	
+	country_event = { #Russian sphere: Vladimir Kirillovich
+		id = denmark_russia.1
+		title = denmark_russia.1.t
+		desc = denmark_russia.1.d
+		picture = GFX_report_event_generic
+		is_triggered_only = yes
+
+		option = {
+			name = denmark_russia.1.a
+			set_autonomy = {
+				target = NOR
+				autonomous_state = autonomy_PB_Dependent_Kingdom
+				freedom_level = 0.50
+			}
+
+			NOR = {
+				set_cosmetic_tag = NOR_Romanov
+				set_country_flag = Tag_in_Russian_Sphere
+
+				set_politics = {
+					ruling_party = cn
+					elections_allowed = no
+				}
+
+				create_country_leader = {
+					name = "Vladimir I"
+					desc = "NOR_Vladimir_DESC"
+					picture = "Portrait_NOR_Vladimir.dds"
+					expire = "1965.1.1"
+					ideology = CN_VARIANT_07
+					traits = {
+					}
+				}
+
+				give_military_access = RUS
+				add_opinion_modifier = {
+					target = RUS
+					modifier = royal_ties
+				}
+			}
+		}
+	}
+	
+	country_event = { #British sphere: Queen Maud
+		id = denmark_britain.2
+		title = denmark_britain.2.t
+		desc = denmark_britain.2.d
+		picture = GFX_report_event_generic
+		is_triggered_only = yes
+
+		option = {
+			name = denmark_britain.2.a
+			set_autonomy = {
+				target = NOR
+				autonomous_state = autonomy_PB_Constituent_Kingdom
+				freedom_level = 0.50
+			}
+
+			NOR = {
+				set_cosmetic_tag = NOR_Maud
+				set_country_flag = Tag_in_British_Sphere
+
+				set_politics = {
+					ruling_party = cn
+					elections_allowed = no
+				}
+
+				create_country_leader = {
+					name = "Maud I"
+					desc = "NOR_Maud_DESC"
+					picture = "Portrait_NOR_Maud.dds"
+					expire = "1965.1.1"
+					ideology = CN_VARIANT_07
+					traits = {
+					}
+				}
+
+				give_military_access = ENG
+				add_opinion_modifier = {
+					target = ENG
+					modifier = royal_ties
+				}
+			}
+		}
+	}
+
+	country_event = { #German sphere: Friedrich Ferdinand
+		id = denmark_germany.1
+		title = denmark_germany.1.t
+		desc = denmark_germany.1.d
+		picture = GFX_report_event_generic
+		is_triggered_only = yes
+
+		option = {
+			name = denmark_germany.1.a
+			set_autonomy = {
+				target = NOR
+				autonomous_state = autonomy_PB_Constituent_Kingdom
+				freedom_level = 0.50
+			}
+			NOR = { 
+				set_cosmetic_tag = NOR_Glucksburg
+				set_country_flag = Tag_in_German_Sphere
+
+				set_politics = {
+					ruling_party = cn
+					elections_allowed = no
+				}
+
+				create_country_leader = {
+					name = "Friedrich I"
+					desc = "NOR_Friedrich_DESC"
+					picture = "Portrait_NOR_Friedrich.dds"
+					expire = "1965.1.1"
+					ideology = CN_VARIANT_07
+					traits = {
+					}
+				}
+
+				give_military_access = GER
+				add_opinion_modifier = {
+					target = GER
+					modifier = royal_ties
+				}
+			}
+		}
+	}
+
+	country_event = { #Swedish sphere: Robert Charles
+		id = denmark_sweden.1
+		title = denmark_sweden.1.t
+		desc = denmark_sweden.1.d
+		picture = GFX_report_event_generic
+		is_triggered_only = yes
+
+		option = {
+			name = denmark_sweden.1.a
+			set_autonomy = {
+				target = NOR
+				autonomous_state = autonomy_PB_Nominal_Puppet
+				freedom_level = 0.50
+			}
+			NOR = { 
+				set_cosmetic_tag = NOR_Roos
+				set_country_flag = Tag_in_Swedish_Sphere
+
+				set_politics = {
+					ruling_party = cn
+					elections_allowed = no
+				}
+
+				create_country_leader = {
+					name = "Robert I"
+					desc = "NOR_Robert_DESC"
+					picture = "Portrait_NOR_Robert.dds"
+					expire = "1965.1.1"
+					ideology = CN_VARIANT_07
+					traits = {
+					}
+				}
+
+				give_military_access = SWE
+				add_opinion_modifier = {
+					target = SWE
+					modifier = royal_ties
+				}
+			}
+		}
+	}
+	country_event = {
+		id = denmark_germany.2
+		title = denmark_germany.2.t
+		desc = denmark_germany.2.d
+		picture = GFX_report_event_generic
+		is_triggered_only = yes
+
+		option = {
+			name = denmark_germany.2.a
+			activate_targeted_decision = {
+				target = DEN
+				decision = GER_baltic_project
+			}
+		}
+		option = {
+			name = denmark_germany.2.b
+			add_to_variable = {
+				var = global.DEN_Coalition_Unity
+				value = 5
+				tooltip = DEN_coalition_unity_growth
+			}
+			DEN_concert_support_calculations = yes
+		}
+	}

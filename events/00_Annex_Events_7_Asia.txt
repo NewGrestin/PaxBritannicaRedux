@@ -193,6 +193,7 @@ country_event = { #Fate of Sinkiang
 							is_central_asian_tag = yes
 							589 = { is_claim_or_core_of_ROOT = yes } #Eastern Khazakstan
 						}
+						tag = XSM
 					}
 				}
 				save_event_target_as = can_annex
@@ -583,6 +584,8 @@ country_event = { #Fate of Kumul
 							is_central_asian_tag = yes
 							617 = { is_claim_or_core_of_ROOT = yes } #Urumqi
 						}
+						tag = XSM
+						tag = SIK
 					}
 				}
 				save_event_target_as = can_annex
@@ -737,6 +740,8 @@ country_event = { #Fate of Xibei San Man
 				limit = {
 					OR = {
 						is_chinese_tag = yes
+						tag = SIK 
+						tag = KUM
 					}
 				}
 				save_event_target_as = can_annex
@@ -1479,8 +1484,13 @@ country_event = { #Fate of Manchuria
 
 		set_temp_variable = { tag_to_release = MAN }
 		release_targeted_tag = yes
+		if = { 
+			limit = { ROOT = { has_custom_puppet_MAN = yes  } } 
+			setup_custom_puppet_MAN = yes
+			custom_effect_tooltip = has_custom_puppet
+		}
 
-		if = {
+		else_if = {
 			limit = {
 				ROOT = {
 					has_monarchist_government = yes
@@ -1552,9 +1562,6 @@ country_event = { #Fate of Manchuria
 		trigger = {
 			annexations_can_annex = yes
 		}
-		ai_chance = {
-			base = 0
-		}
 		every_owned_state = {
 			limit = { is_core_of = MAN }
 			add_claim_of_ROOT = yes
@@ -1579,8 +1586,8 @@ country_event = { #Fate of Area Zero/Huzhong
 	picture = GFX_report_PB_Peace_Deals_Asia
 
 	is_triggered_only = yes
-	immediate = { 
-		hidden_effect = { 
+	immediate = {
+		hidden_effect = {
 			determine_chinese_ally = yes
 			if = {
 				limit = {
@@ -1591,43 +1598,35 @@ country_event = { #Fate of Area Zero/Huzhong
 				}
 				save_event_target_as = can_annex
 			}
-		}
-	}
-	option = { #Release Area Zero
-		log = "[GetLogInfo]: event annex.7011 option annex.7011.a"
-		name = annex.7011.a
-		trigger = {
-			is_subject = no
-			OR = {
-				tag = RUS
-				tag = JAP
-			}
-		}
-		ai_chance = {
-			base = 100
-			modifier = {
-				factor = 0
-				annexations_can_annex = yes
-			}
-		}
-
-		set_temp_variable = { tag_to_release = AZO }
-		release_targeted_tag = yes
-
-		if = {
-			limit = {
-				ROOT = {
-					has_monarchist_government = yes
+			if = {
+				limit = {
+					is_chinese_tag = no
+					714 = { #Manchuria
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							ROOT_can_grant_land = yes
+						}
+					}
 				}
+				var:714.owner = { save_event_target_as = manchuria add_to_array = { ROOT.potential_grant_targets = THIS } }
 			}
-			AZO = {
-				set_cosmetic_tag = MAN_Occupied_Monarchy
+			if = {
+				limit = {
+					is_chinese_tag = no
+					563 = { #Chita
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							ROOT_can_grant_land = yes
+						}
+					}
+				}
+				var:563.owner = { save_event_target_as = chita add_to_array = { ROOT.potential_grant_targets = THIS } }
 			}
 		}
 	}
-	
+
 	option = { #Give to China
-		log = "[GetLogInfo]: event annexation_events.7011 option annex.give_to_china"
+		log = "[GetLogInfo]: event annex.7011 option annex.give_to_china"
 		name = annex.give_to_china
 		trigger = {
 			has_event_target = china
@@ -1640,7 +1639,11 @@ country_event = { #Fate of Area Zero/Huzhong
 			}
 			modifier = {
 				factor = 0
-				is_major = yes
+				OR = {
+					is_major = yes
+					is_ally_with = event_target:manchuria
+					is_ally_with = event_target:chita
+				}
 				NOT = { is_ally_with = event_target:china }
 			}
 			modifier = {
@@ -1649,15 +1652,67 @@ country_event = { #Fate of Area Zero/Huzhong
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:china }
-		every_owned_state = {
-			limit = {
-				is_core_of = AZO
-				is_valid_annexation_state = yes
-			}
+		956 = {
 			transfer_state_and_notify = yes
 		}
 	}
-	
+
+	option = { #Give to Manchuria
+		log = "[GetLogInfo]: event annex.7011 option annex.give_to_manchuria"
+		name = annex.give_to_manchuria
+		trigger = {
+			has_event_target = manchuria
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:manchuria }
+				is_ally_with = event_target:china
+			}
+			modifier = {
+				factor = 0.1
+				event_target:manchuria = { is_subject = yes }
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:manchuria }
+		956 = {
+			transfer_state_and_notify = yes
+		}
+	}
+
+	option = { #Give to Chita
+		log = "[GetLogInfo]: event annex.7011 option annex.give_to_chita"
+		name = annex.give_to_chita
+		trigger = {
+			has_event_target = chita
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:chita }
+				is_ally_with = event_target:china
+			}
+			modifier = {
+				factor = 0.1
+				event_target:chita = { is_subject = yes }
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:chita }
+		956 = {
+			transfer_state_and_notify = yes
+		}
+	}
+
 	option = { #Give to overlord
 		log = "[GetLogInfo]: event annex.7011 option annex.give_to_overlord"
 		name = annex.give_to_overlord
@@ -1665,7 +1720,7 @@ country_event = { #Fate of Area Zero/Huzhong
 			annexations_should_give_lands_to_overlord = yes
 		}
 		set_temp_variable = { tag_to_release = overlord }
-		AZO = { set_transfer_target_cores = yes }
+		956 = { set_transfer_target_cores = yes }
 		transfer_targeted_territory = yes
 	}
 
@@ -1675,11 +1730,7 @@ country_event = { #Fate of Area Zero/Huzhong
 		trigger = {
 			annexations_can_annex = yes
 		}
-		ai_chance = {
-			base = 0
-		}
-		every_owned_state = {
-			limit = { is_core_of = AZO }
+		956 = {
 			add_claim_of_ROOT = yes
 		}
 	}
@@ -1689,7 +1740,7 @@ country_event = { #Fate of Area Zero/Huzhong
 		name = annex.cancel
 		ai_chance = { base = 0 }
 	}
-	
+
 	after = {
 		recheck_annexations = yes
 	}
@@ -2729,6 +2780,7 @@ country_event = { #Fate of Malaysia
 			1125 = { retain_state = yes }
 			1140 = { retain_state = yes }
 			1142 = { retain_state = yes }
+			916 = { retain_state = yes }
 		}
 		if = {
 			limit = {
@@ -2736,6 +2788,7 @@ country_event = { #Fate of Malaysia
 					original_tag = INS
 					original_tag = SIA
 					original_tag = INS
+					is_indonesia_tag = yes
 					#Indonesian tags soon
 				}
 			}
@@ -4460,7 +4513,7 @@ country_event = { #Fate of Bukhara
 			modifier = {
 				factor = 0
 				NOT = { is_ally_with = event_target:turkemistan }
-				is_ally_with = event_target:stalinobad
+				is_ally_with = event_target:stalinabad
 				OR = {
 					event_target:turkemistan = { is_russian_tag = no }
 				}
@@ -4475,11 +4528,11 @@ country_event = { #Fate of Bukhara
 		transfer_targeted_territory = yes
 	}
 
-	option = { #give to Stalinobad
+	option = { #give to stalinabad
 		log = "[GetLogInfo]: event annexation_events.7026 option annexation_events.asia.give_to_alash"
-		name = annexation_events.asia.give_to_stalinobad
+		name = annexation_events.asia.give_to_stalinabad
 		trigger = {
-			has_event_target = stalinobad
+			has_event_target = stalinabad
 		}
 		ai_chance = {
 			base = 20
@@ -4489,23 +4542,23 @@ country_event = { #Fate of Bukhara
 			}
 			modifier = {
 				factor = 0
-				event_target:stalinobad = { is_russian_tag = yes }
+				event_target:stalinabad = { is_russian_tag = yes }
 				is_germany_or_splinter_tag = yes
 			}
 			modifier = {
 				factor = 0
-				NOT = { is_ally_with = event_target:stalinobad }
+				NOT = { is_ally_with = event_target:stalinabad }
 				is_ally_with = event_target:turkemistan
 				OR = {
-					event_target:stalinobad = { is_russian_tag = no }
+					event_target:stalinabad = { is_russian_tag = no }
 				}
 			}
 			modifier = {
 				factor = 0.1
-				event_target:stalinobad = { is_subject = yes }
+				event_target:stalinabad = { is_subject = yes }
 			}
 		}
-		set_temp_variable = { tag_to_release = event_target:stalinobad }
+		set_temp_variable = { tag_to_release = event_target:stalinabad }
 		BUK = { set_transfer_target_cores = yes }
 		transfer_targeted_territory = yes
 	}
@@ -5825,7 +5878,7 @@ country_event = { #Fate of the Kuril Islands
 	}
 }
 
-country_event = { #Fate of Tannu Tuva
+country_event = { #Fate of Uryankhay
 	id = annex.7035
 	title = annexation_329
 	desc = annexation_329_desc
@@ -5859,7 +5912,7 @@ country_event = { #Fate of Tannu Tuva
 		}
 	}
 
-	option = { #Release Tannu Tuva
+	option = { #Release Uryankhay
 		log = "[GetLogInfo]: event annex.7035 option annex.7035.a"
 		name = annex.7035.a
 		trigger = {
@@ -6294,10 +6347,31 @@ country_event = { #Fate of Afghanistan
 	is_triggered_only = yes
 	
 	immediate = {
-		415 = { retain_state = yes } #Hazaristan
-		440 = { retain_state = yes } #Punjab
-		444 = { retain_state = yes } #Balochistan
-		1260 = { retain_state = yes } #West Sind
+		hidden_effect = { 
+			every_state = {
+				if = {
+					limit = { is_afghanistan = no }
+					remove_core_of = AFG
+				}
+				else = {
+					add_core_of = AFG
+				}
+				remove_claim_by = AFG
+			}
+			if = {
+				limit = {
+					OR = {
+						is_indian_unifier = yes
+					}
+				}
+				save_event_target_as = can_annex
+			}
+			1587 = { retain_state = yes } #Hazaristan
+			440 = { retain_state = yes } #Punjab
+			1590 = { retain_state = yes } #West Punjab
+			444 = { retain_state = yes } #Balochistan
+			1260 = { retain_state = yes } #West Sind
+		}
 	}
 
 	option = { #Release Afghanistan
@@ -6369,7 +6443,7 @@ country_event = { #Fate of Afghanistan
 		}
 		ai_chance = { base = 100 }
 		
-		every_owned_state = {
+		every_state = {
 			limit = {
 				is_afghanistan = yes
 			}
@@ -6400,9 +6474,20 @@ country_event = { #Fate of Balochistan
 		hidden_effect = {
 			if = {
 				limit = {
-					tag = AFG
+					OR = {
+						267 = { is_claim_or_core_of_ROOT = yes }
+					}
 				}
 				save_event_target_as = can_annex
+			}
+			if = {
+				limit = {
+					267 = { # Kabul
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = { ROOT_can_grant_land = yes }
+					}
+				}
+				var:267.owner = { save_event_target_as = kabul }
 			}
 		}
 	}
@@ -6421,9 +6506,18 @@ country_event = { #Fate of Balochistan
 			}
 			modifier = {
 				factor = 0
-				AND = {
-					AFG = { exists = yes }
-					is_ally_with = AFG
+				is_ally_with = event_target:kabul
+			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = kabul
+						OR = {
+							is_ally_with = event_target:kabul
+							event_target:kabul = { is_subject_of = ROOT }
+						}
+					}
 				}
 			}
 		}
@@ -6461,7 +6555,7 @@ country_event = { #Fate of Balochistan
 		name = annex.7039.b
 		trigger = {
 			is_subject = no
-			AFG = { exists = yes }
+			has_event_target = kabul
 		}
 		ai_chance = {
 			base = 70
@@ -6470,17 +6564,26 @@ country_event = { #Fate of Balochistan
 				annexations_can_annex = yes
 			}
 			modifier = {
-				factor = 0
-				NOT = { is_ally_with = AFG }
+				factor = 0.1
+				is_ally_with = event_target:kabul
 			}
 			modifier = {
 				factor = 0.1
-				AFG = { is_subject = yes }
+				event_target:kabul = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:kabul
+					event_target:kabul = { is_subject_of = ROOT }
+				}
 			}
 		}
 		
 		set_temp_variable = { tag_to_release = AFG }
 		444 = { transfer_state_and_notify = yes }
+		1589 = { transfer_state_and_notify = yes }
+		1588 = { transfer_state_and_notify = yes }
 	}
 	
 	option = { #Give to overlord
@@ -6492,6 +6595,8 @@ country_event = { #Fate of Balochistan
 		
 		set_temp_variable = { tag_to_release = overlord }
 		444 = { transfer_state_and_notify = yes } #Balochistan
+		1589 = { transfer_state_and_notify = yes }
+		1588 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Integrate
@@ -6503,6 +6608,8 @@ country_event = { #Fate of Balochistan
 		ai_chance = { base = 100 }
 		
 		444 = { add_claim_of_ROOT = yes }
+		1589 = { add_claim_of_ROOT = yes }
+		1588 = { add_claim_of_ROOT = yes }
 	}
 
 	option = { #Cancel
@@ -6518,8 +6625,8 @@ country_event = { #Fate of Balochistan
 
 country_event = { #Fate of Hazaristan
 	id = annex.7040
-	title = annexation_415
-	desc = annexation_415_desc
+	title = annexation_1587
+	desc = annexation_1587_desc
 	picture = GFX_report_PB_Peace_Deals_Asia
 
 	is_triggered_only = yes
@@ -6528,9 +6635,20 @@ country_event = { #Fate of Hazaristan
 		hidden_effect = {
 			if = {
 				limit = {
-					tag = AFG
+					OR = {
+						267 = { is_claim_or_core_of_ROOT = yes }
+					}
 				}
 				save_event_target_as = can_annex
+			}
+			if = {
+				limit = {
+					267 = { # Kabul
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = { ROOT_can_grant_land = yes }
+					}
+				}
+				var:267.owner = { save_event_target_as = kabul }
 			}
 		}
 	}
@@ -6549,9 +6667,18 @@ country_event = { #Fate of Hazaristan
 			}
 			modifier = {
 				factor = 0
-				AND = {
-					AFG = { exists = yes }
-					is_ally_with = AFG
+				is_ally_with = event_target:kabul
+			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = kabul
+						OR = {
+							is_ally_with = event_target:kabul
+							event_target:kabul = { is_subject_of = ROOT }
+						}
+					}
 				}
 			}
 		}
@@ -6594,9 +6721,7 @@ country_event = { #Fate of Hazaristan
 		name = annex.7040.b
 		trigger = {
 			is_subject = no
-			AFG = {
-				exists = yes
-			}
+			has_event_target = kabul
 		}
 		ai_chance = {
 			base = 70
@@ -6605,12 +6730,19 @@ country_event = { #Fate of Hazaristan
 				annexations_can_annex = yes
 			}
 			modifier = {
-				factor = 0
-				NOT = { is_ally_with = AFG }
+				factor = 0.1
+				is_ally_with = event_target:kabul
 			}
 			modifier = {
 				factor = 0.1
-				AFG = { is_subject = yes }
+				event_target:kabul = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:kabul
+					event_target:kabul = { is_subject_of = ROOT }
+				}
 			}
 		}
 		
@@ -6673,9 +6805,9 @@ country_event = { #Fate of Punjab
 				limit = {
 					OR = {
 						is_india_unifier_tag = yes
-						original_tag = AFG
-						original_tag = MUG
-						original_tag = JKM
+						441 = { is_claim_or_core_of_ROOT = yes }
+						442 = { is_claim_or_core_of_ROOT = yes }
+						1591 = { is_claim_or_core_of_ROOT = yes }
 					}
 				}
 				save_event_target_as = can_annex
@@ -6703,12 +6835,12 @@ country_event = { #Fate of Punjab
 					}
 				}
 			}
-			var:673.owner = { save_event_target_as = peshawar }
+			var:442.owner = { save_event_target_as = peshawar }
 		}
 
 		if = {
 			limit = {
-				439 = { # Delhi
+				1591 = { # Delhi
 					annexations_state_owner_is_valid_grant_target = yes
 					owner = { 
 						ROOT_can_grant_land = yes 
@@ -6721,12 +6853,12 @@ country_event = { #Fate of Punjab
 					}
 				}
 			}
-			var:439.owner = { save_event_target_as = delhi }
+			var:1591.owner = { save_event_target_as = delhi }
 		}
 	}
 	option = { # Give Punjab to Delhi
-		log = "[GetLogInfo]: event annex.7071 option annex.7071.a"
-		name = annex.7071.a
+		log = "[GetLogInfo]: event annex.7041 option annex.7041.a"
+		name = annex.7041.a
 		trigger = {
 			has_event_target = delhi
 		}
@@ -6755,14 +6887,13 @@ country_event = { #Fate of Punjab
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:delhi }
-		440 = { 
-			transfer_state_and_notify =yes
-		}
+		440 = { transfer_state_and_notify = yes }
+		1590 = { transfer_state_and_notify = yes }
 	}
 
 	option = { # Give Punjab to Kashmir
-		log = "[GetLogInfo]: event annex.7071 option annex.7071.b"
-		name = annex.7071.b
+		log = "[GetLogInfo]: event annex.7041 option annex.7041.b"
+		name = annex.7041.b
 		trigger = {
 			has_event_target = kashmir
 		}
@@ -6791,14 +6922,13 @@ country_event = { #Fate of Punjab
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:kashmir }
-		440 = { 
-			transfer_state_and_notify =yes
-		}
+		440 = { transfer_state_and_notify = yes }
+		1590 = { transfer_state_and_notify = yes }
 	}
 
 	option = { # Give Punjab to Peshawar
-		log = "[GetLogInfo]: event annex.7071 option annex.7071.c"
-		name = annex.7071.c
+		log = "[GetLogInfo]: event annex.7041 option annex.7041.c"
+		name = annex.7041.c
 		trigger = {
 			has_event_target = peshawar
 		}
@@ -6827,9 +6957,8 @@ country_event = { #Fate of Punjab
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:peshawar }
-		440 = { 
-			transfer_state_and_notify =yes
-		}
+		440 = { transfer_state_and_notify = yes }
+		1590 = { transfer_state_and_notify = yes }
 	}
 	
 	option = { #Give to overlord
@@ -6840,6 +6969,7 @@ country_event = { #Fate of Punjab
 		}
 		set_temp_variable = { tag_to_release = overlord }
 		440 = { transfer_state_and_notify = yes }
+		1590 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Integrate
@@ -6851,6 +6981,7 @@ country_event = { #Fate of Punjab
 		ai_chance = { base = 100 }
 		
 		440 = { add_claim_of_ROOT = yes }
+		1590 = { add_claim_of_ROOT = yes }
 	}
 
 	option = { #Cancel
@@ -7061,6 +7192,14 @@ country_event = { # Fate of Sulawesi
 	is_triggered_only = yes
 
 	immediate = {
+		if = {
+            limit = {
+                OR = {
+					is_indonesia_tag = yes
+                }
+            }
+            save_event_target_as = can_annex
+        }
 	}
 
 	option = { # Release an independent Sulawesi
@@ -7160,6 +7299,7 @@ country_event = { # Fate of Papua
                 OR = {
                     original_tag = DAS
                     original_tag = INS
+					is_indonesia_tag = yes
                 }
             }
             save_event_target_as = can_annex
@@ -7327,7 +7467,18 @@ country_event = { # Fate of Central Kalimantan / Borneo
 	picture = GFX_report_PB_Peace_Deals_Asia
 
 	is_triggered_only = yes
-
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = {
+					OR = {
+						is_indonesia_tag = yes
+					}
+				}
+				save_event_target_as = can_annex
+			}
+		}
+	}
 	option = { # Create Borneo
 		log = "[GetLogInfo]: event annex.7045 option annex.7045.a"
 		name = annex.7045.a
@@ -7423,6 +7574,7 @@ country_event = { # Fate of Sumatra
 			limit = {
 				OR = {
 					original_tag = INS
+					is_indonesia_tag = yes
 				}
 			}
 			save_event_target_as = can_annex
@@ -7705,6 +7857,7 @@ country_event = { #Fate of Eastern Papua
                 OR = {
                     original_tag = DAS
                     original_tag = INS
+					is_indonesia_tag = yes
                 }
             }
             save_event_target_as = can_annex
@@ -8248,6 +8401,32 @@ country_event = { #Fate of East Sind
 				}
 				factor = 0
 			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+				}
+			}
 		}
 
 		set_temp_variable = { tag_to_release = SIN }
@@ -8300,7 +8479,14 @@ country_event = { #Fate of East Sind
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -8329,7 +8515,14 @@ country_event = { #Fate of East Sind
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -8358,7 +8551,14 @@ country_event = { #Fate of East Sind
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -8462,7 +8662,14 @@ country_event = { #Fate of Bahawalpur
 			}
 			modifier = {
 				factor = 0.1
-				event_target:sind = { is_subject = yes }
+				event_target:sind = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:sind
+					event_target:sind = { is_subject_of = ROOT }
+				}
 			}
 		}
 		
@@ -8492,7 +8699,14 @@ country_event = { #Fate of Bahawalpur
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -8521,7 +8735,14 @@ country_event = { #Fate of Bahawalpur
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -8550,7 +8771,14 @@ country_event = { #Fate of Bahawalpur
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -8628,9 +8856,40 @@ country_event = { #Fate of the Delhi Region
 				}
 				factor = 0
 			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+				}
+			}
 		}
 
 		set_temp_variable = { tag_to_release = MUG }
+		439 = { remove_claim_and_add_core_of_target = yes }
+		1261 = { remove_claim_and_add_core_of_target = yes }
+		1591 = { remove_claim_and_add_core_of_target = yes }
+		1100 = { remove_claim_and_add_core_of_target = yes }
+		1101 = { remove_claim_and_add_core_of_target = yes }
 		release_targeted_tag = yes
 
 		if = {
@@ -8681,7 +8940,14 @@ country_event = { #Fate of the Delhi Region
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -8711,7 +8977,14 @@ country_event = { #Fate of the Delhi Region
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -8741,7 +9014,14 @@ country_event = { #Fate of the Delhi Region
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -8797,26 +9077,27 @@ country_event = { #Fate of Himachal
 				limit = {
 					OR = {
 						is_indian_unifier = yes
+						original_tag = SKH
 					}
 				}
 				save_event_target_as = can_annex
 			}
 			determine_indian_ally = yes
-		}
-		
-		# Kashmir owner
-		if = {
-			limit = {
-				441 = {
-					owner = {
-						ROOT_can_grant_land = yes
-						OR = {
-							is_india_unifier_tag = yes
+			# Kashmir owner
+			if = {
+				limit = {
+					441 = {
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							ROOT_can_grant_land = yes
+							NOT = { tag = event_target:india }
+							NOT = { tag = event_target:india_two }
+							NOT = { tag = event_target:india_three }
 						}
 					}
 				}
+				var:441.owner = { save_event_target_as = kashmir }
 			}
-			var:441.owner = { save_event_target_as = kashmir }
 		}
 	}
 	
@@ -8844,7 +9125,14 @@ country_event = { #Fate of Himachal
 			}
 			modifier = {
 				factor = 0.1
-				event_target:kashmir = { is_subject = yes }
+				event_target:kashmir = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:kashmir
+					event_target:kashmir = { is_subject_of = ROOT }
+				}
 			}
 		}
 		
@@ -8875,7 +9163,14 @@ country_event = { #Fate of Himachal
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -8905,7 +9200,14 @@ country_event = { #Fate of Himachal
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -8935,7 +9237,14 @@ country_event = { #Fate of Himachal
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -8990,11 +9299,63 @@ country_event = { #Fate of Uttarchal
 				limit = {
 					OR = {
 						is_indian_unifier = yes
+						original_tag = NEP
+						1100 = { is_claim_or_core_of_ROOT = yes }
+						1261 = { is_claim_or_core_of_ROOT = yes }
+						323 = { is_claim_or_core_of_ROOT = yes }
 					}
 				}
 				save_event_target_as = can_annex
 			}
 			determine_indian_ally = yes
+			if = {
+				limit = {
+					annexations_india_is_puppet_or_independent_ally_of_ROOT = no
+					1100 = { #Himachal
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							NOT = { tag = event_target:india }
+							NOT = { tag = event_target:india_two }
+							NOT = { tag = event_target:india_three }
+							ROOT_can_grant_land = yes
+						}
+					}
+				}
+				var:1100.owner = { save_event_target_as = himachal add_to_array = { ROOT.potential_grant_targets = THIS } }
+			}
+			if = {
+				limit = {
+					annexations_india_is_puppet_or_independent_ally_of_ROOT = no
+					1261 = { #Meerut
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							NOT = { tag = event_target:india }
+							NOT = { tag = event_target:india_two }
+							NOT = { tag = event_target:india_three }
+							NOT = { tag = event_target:himachal }
+							ROOT_can_grant_land = yes
+						}
+					}
+				}
+				var:1261.owner = { save_event_target_as = meerut add_to_array = { ROOT.potential_grant_targets = THIS } }
+			}
+			if = {
+				limit = {
+					annexations_india_is_puppet_or_independent_ally_of_ROOT = no
+					323 = {
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							NOT = { tag = event_target:india }
+							NOT = { tag = event_target:india_two }
+							NOT = { tag = event_target:india_three }
+							NOT = { tag = event_target:himachal }
+							NOT = { tag = event_target:meerut }
+							ROOT_can_grant_land = yes
+						}
+					}
+				}
+				var:323.owner = { save_event_target_as = nepal add_to_array = { ROOT.potential_grant_targets = THIS } }
+			}
 		}
 	}
 	option = { #Give to india
@@ -9013,13 +9374,23 @@ country_event = { #Fate of Uttarchal
 				factor = 0
 				NOT = { is_ally_with = event_target:india }
 				OR = { 
+					is_ally_with = event_target:himachal
+					is_ally_with = event_target:meerut
+					is_ally_with = event_target:nepal
 					is_ally_with = event_target:india_two
 					is_ally_with = event_target:india_three
 				}
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -9042,13 +9413,23 @@ country_event = { #Fate of Uttarchal
 				factor = 0
 				NOT = { is_ally_with = event_target:india_two }
 				OR = { 
+					is_ally_with = event_target:himachal
+					is_ally_with = event_target:meerut
+					is_ally_with = event_target:nepal
 					is_ally_with = event_target:india
 					is_ally_with = event_target:india_three
 				}
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -9071,16 +9452,143 @@ country_event = { #Fate of Uttarchal
 				factor = 0
 				NOT = { is_ally_with = event_target:india_three }
 				OR = { 
+					is_ally_with = event_target:himachal
+					is_ally_with = event_target:meerut
+					is_ally_with = event_target:nepal
 					is_ally_with = event_target:india
 					is_ally_with = event_target:india_two
 				}
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
+		1101 = { transfer_state_and_notify = yes }
+	}
+
+	option = { #Give to Himachal
+		log = "[GetLogInfo]: event annex.7056 option annex.give_to_himachal"
+		name = annex.7056.a
+		trigger = {
+			has_event_target = himachal
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:himachal }
+				OR = {
+					is_ally_with = event_target:meerut
+					is_ally_with = event_target:nepal
+					is_ally_with = event_target:india
+					is_ally_with = event_target:india_two
+					is_ally_with = event_target:india_three
+				}
+			}
+			modifier = {
+				factor = 0.1
+				event_target:himachal = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:himachal
+					event_target:himachal = { is_subject_of = ROOT }
+				}
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:himachal }
+		1101 = { transfer_state_and_notify = yes }
+	}
+
+	option = { #Give to Meerut
+		log = "[GetLogInfo]: event annex.7056 option annex.give_to_meerut"
+		name = annex.7056.b
+		trigger = {
+			has_event_target = meerut
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:meerut }
+				OR = {
+					is_ally_with = event_target:himachal
+					is_ally_with = event_target:nepal
+					is_ally_with = event_target:india
+					is_ally_with = event_target:india_two
+					is_ally_with = event_target:india_three
+				}
+			}
+			modifier = {
+				factor = 0.1
+				event_target:meerut = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:meerut
+					event_target:meerut = { is_subject_of = ROOT }
+				}
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:meerut }
+		1101 = { transfer_state_and_notify = yes }
+	}
+
+	option = { #Give to Nepal
+		log = "[GetLogInfo]: event annex.7056 option annex.give_to_nepal"
+		name = annex.7056.c
+		trigger = {
+			has_event_target = nepal
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:nepal }
+				OR = {
+					is_ally_with = event_target:himachal
+					is_ally_with = event_target:meerut
+					is_ally_with = event_target:india
+					is_ally_with = event_target:india_two
+					is_ally_with = event_target:india_three
+				}
+			}
+			modifier = {
+				factor = 0.1
+				event_target:nepal = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:nepal
+					event_target:nepal = { is_subject_of = ROOT }
+				}
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:nepal }
 		1101 = { transfer_state_and_notify = yes }
 	}
 	
@@ -9091,7 +9599,7 @@ country_event = { #Fate of Uttarchal
 			annexations_should_give_lands_to_overlord = yes
 		}
 		set_temp_variable = { tag_to_release = overlord }
-		1101 = { transfer_if_owned = yes }
+		1101 = { transfer_state_and_notify = yes }
 	}
 	
 	option = { #Integrate
@@ -9114,7 +9622,6 @@ country_event = { #Fate of Uttarchal
 
 	after = { recheck_annexations = yes }
 }
-
 country_event = { #Fate of Khalsa
 	id = annex.7057
 	title = annexation_441
@@ -9152,9 +9659,35 @@ country_event = { #Fate of Khalsa
 				}
 				factor = 0
 			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+				}
+			}
 		}
 
-		set_temp_variable = { tag_to_release = JKM }
+		set_temp_variable = { tag_to_release = SKH }
 		release_targeted_tag = yes
 
 		if = {
@@ -9163,9 +9696,9 @@ country_event = { #Fate of Khalsa
 					has_monarchist_government = yes
 				}
 			}
-			JKM = {
+			SKH = {
 				drop_cosmetic_tag = yes
-				set_cosmetic_tag = JKM_Occupied_Monarchy
+				set_cosmetic_tag = SKH_Occupied_Monarchy
 			}
 		}
 
@@ -9175,9 +9708,9 @@ country_event = { #Fate of Khalsa
 					has_republican_government = yes
 				}
 			}
-			JKM = {
+			SKH = {
 				drop_cosmetic_tag = yes
-				set_cosmetic_tag = JKM_Occupied_Republic
+				set_cosmetic_tag = SKH_Occupied_Republic
 			}
 		}
 	}
@@ -9204,7 +9737,14 @@ country_event = { #Fate of Khalsa
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -9234,7 +9774,14 @@ country_event = { #Fate of Khalsa
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -9264,7 +9811,14 @@ country_event = { #Fate of Khalsa
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -9289,8 +9843,8 @@ country_event = { #Fate of Khalsa
 		trigger = {
 			annexations_can_annex = yes
 		}
-		441 = { transfer_state_and_notify = yes }
-		787 = { transfer_state_and_notify = yes }
+		441 = { add_claim_of_ROOT = yes }
+		787 = { add_claim_of_ROOT = yes }
 	}
 
 	option = { #Cancel
@@ -9383,7 +9937,14 @@ country_event = { #Fate of Aksai Chin
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -9414,7 +9975,14 @@ country_event = { #Fate of Aksai Chin
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -9445,7 +10013,14 @@ country_event = { #Fate of Aksai Chin
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -9476,7 +10051,14 @@ country_event = { #Fate of Aksai Chin
 			}
 			modifier = {
 				factor = 0.1
-				event_target:sinkiang = { is_subject = yes }
+				event_target:sinkiang = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:sinkiang
+					event_target:sinkiang = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:sinkiang }
@@ -9507,7 +10089,14 @@ country_event = { #Fate of Aksai Chin
 			}
 			modifier = {
 				factor = 0.1
-				event_target:kashmir = { is_subject = yes }
+				event_target:kashmir = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:kashmir
+					event_target:kashmir = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:kashmir }
@@ -9558,6 +10147,7 @@ country_event = { # Fate of Java
 				OR = {
 					original_tag = INS
 					original_tag = USS
+					is_indonesia_tag = yes
 				}
 			}
 			save_event_target_as = can_annex
@@ -9719,6 +10309,32 @@ country_event = { #Fate of Gujarat
 				}
 				factor = 0
 			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+				}
+			}
 		}
 
 		set_temp_variable = { tag_to_release = GUJ }
@@ -9771,7 +10387,14 @@ country_event = { #Fate of Gujarat
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -9806,7 +10429,14 @@ country_event = { #Fate of Gujarat
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -9841,7 +10471,14 @@ country_event = { #Fate of Gujarat
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -9921,6 +10558,74 @@ country_event = { #Fate of Bhopal
 		}
 	}
 	
+	option = { #Release Bhopal
+		log = "[GetLogInfo]: event annex.7061 option annex.7061.a"
+		name = annex.7061.a
+		trigger = {
+			is_subject = no
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				ROOT = {
+					is_indian_unifier = yes
+				}
+				factor = 0
+			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+				}
+			}
+		}
+
+		set_temp_variable = { tag_to_release = BHP }
+		release_targeted_tag = yes
+
+		if = {
+			limit = {
+				ROOT = {
+					has_monarchist_government = yes
+				}
+			}
+			BHP = {
+				set_cosmetic_tag = BHP_Occupied_Monarchy
+			}
+		}
+
+		if = {
+			limit = {
+				ROOT = {
+					has_republican_government = yes
+				}
+			}
+			BHP = {
+				set_cosmetic_tag = BHP_Occupied_Republic
+			}
+		}
+	}
+
 	option = { #Give to india
 		log = "[GetLogInfo]: event annexation_events.7061 option annex.give_to_india"
 		name = annex.give_to_india
@@ -9943,7 +10648,14 @@ country_event = { #Fate of Bhopal
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -9978,7 +10690,14 @@ country_event = { #Fate of Bhopal
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -10013,7 +10732,14 @@ country_event = { #Fate of Bhopal
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -10108,6 +10834,32 @@ country_event = { #Fate of Gwalior
 				}
 				factor = 0
 			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+				}
+			}
 		}
 
 		set_temp_variable = { tag_to_release = MAR }
@@ -10160,7 +10912,14 @@ country_event = { #Fate of Gwalior
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -10195,7 +10954,14 @@ country_event = { #Fate of Gwalior
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -10230,7 +10996,14 @@ country_event = { #Fate of Gwalior
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -10304,6 +11077,54 @@ country_event = { #Fate of Ganga
 				save_event_target_as = can_annex
 			}
 			determine_indian_ally = yes
+			if = {
+				limit = {
+					annexations_india_is_puppet_or_independent_ally_of_ROOT = no
+					438 = { #Awadh
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							NOT = { tag = event_target:india }
+							NOT = { tag = event_target:india_two }
+							NOT = { tag = event_target:india_three }
+							ROOT_can_grant_land = yes
+						}
+					}
+				}
+				var:438.owner = { save_event_target_as = awadh add_to_array = { ROOT.potential_grant_targets = THIS } }
+			}
+			if = {
+				limit = {
+					annexations_india_is_puppet_or_independent_ally_of_ROOT = no
+					1104 = { #Gwalior
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							NOT = { tag = event_target:india }
+							NOT = { tag = event_target:india_two }
+							NOT = { tag = event_target:india_three }
+							NOT = { tag = event_target:awadh }
+							ROOT_can_grant_land = yes
+						}
+					}
+				}
+				var:1104.owner = { save_event_target_as = gwalior add_to_array = { ROOT.potential_grant_targets = THIS } }
+			}
+			if = {
+				limit = {
+					annexations_india_is_puppet_or_independent_ally_of_ROOT = no
+					1261 = { #Meerut
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							NOT = { tag = event_target:india }
+							NOT = { tag = event_target:india_two }
+							NOT = { tag = event_target:india_three }
+							NOT = { tag = event_target:awadh }
+							NOT = { tag = event_target:gwalior }
+							ROOT_can_grant_land = yes
+						}
+					}
+				}
+				var:1261.owner = { save_event_target_as = meerut add_to_array = { ROOT.potential_grant_targets = THIS } }
+			}
 		}
 	}
 	
@@ -10329,7 +11150,14 @@ country_event = { #Fate of Ganga
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -10358,7 +11186,14 @@ country_event = { #Fate of Ganga
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -10387,10 +11222,125 @@ country_event = { #Fate of Ganga
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
+		1102 = { transfer_state_and_notify = yes }
+	}
+
+	option = { #Give to Awadh
+		log = "[GetLogInfo]: event annex.7063 option annex.give_to_awadh"
+		name = annex.give_to_awadh
+		trigger = {
+			has_event_target = awadh
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:awadh }
+				OR = {
+					is_ally_with = event_target:gwalior
+					is_ally_with = event_target:meerut
+				}
+			}
+			modifier = {
+				factor = 0.1
+				event_target:awadh = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:awadh
+					event_target:awadh = { is_subject_of = ROOT }
+				}
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:awadh }
+		1102 = { transfer_state_and_notify = yes }
+	}
+
+	option = { #Give to Gwalior
+		log = "[GetLogInfo]: event annex.7063 option annex.give_to_gwalior"
+		name = annex.give_to_gwalior
+		trigger = {
+			has_event_target = gwalior
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:gwalior }
+				OR = {
+					is_ally_with = event_target:awadh
+					is_ally_with = event_target:meerut
+				}
+			}
+			modifier = {
+				factor = 0.1
+				event_target:gwalior = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:gwalior
+					event_target:gwalior = { is_subject_of = ROOT }
+				}
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:gwalior }
+		1102 = { transfer_state_and_notify = yes }
+	}
+
+	option = { #Give to Meerut
+		log = "[GetLogInfo]: event annex.7063 option annex.give_to_meerut"
+		name = annex.give_to_meerut
+		trigger = {
+			has_event_target = meerut
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:meerut }
+				OR = {
+					is_ally_with = event_target:awadh
+					is_ally_with = event_target:gwalior
+				}
+			}
+			modifier = {
+				factor = 0.1
+				event_target:meerut = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:meerut
+					event_target:meerut = { is_subject_of = ROOT }
+				}
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:meerut }
 		1102 = { transfer_state_and_notify = yes }
 	}
 
@@ -10426,7 +11376,6 @@ country_event = { #Fate of Ganga
         recheck_annexations = yes
     }
 }
-
 country_event = { #Fate of Awadh
 	id = annex.7064
 	title = annexation_438
@@ -10441,11 +11390,44 @@ country_event = { #Fate of Awadh
 				limit = {
 					OR = {
 						is_indian_unifier = yes
+						435 = { is_claim_or_core_of_ROOT = yes }
+						1102 = { is_claim_or_core_of_ROOT = yes }
 					}
 				}
 				save_event_target_as = can_annex
 			}
 			determine_indian_ally = yes
+			if = {
+				limit = {
+					annexations_india_is_puppet_or_independent_ally_of_ROOT = no
+					435 = { #Bihar
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							NOT = { tag = event_target:india }
+							NOT = { tag = event_target:india_two }
+							NOT = { tag = event_target:india_three }
+							ROOT_can_grant_land = yes
+						}
+					}
+				}
+				var:435.owner = { save_event_target_as = bihar add_to_array = { ROOT.potential_grant_targets = THIS } }
+			}
+			if = {
+				limit = {
+					annexations_india_is_puppet_or_independent_ally_of_ROOT = no
+					1102 = { #Ganga
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							NOT = { tag = event_target:india }
+							NOT = { tag = event_target:india_two }
+							NOT = { tag = event_target:india_three }
+							NOT = { tag = event_target:bihar }
+							ROOT_can_grant_land = yes
+						}
+					}
+				}
+				var:1102.owner = { save_event_target_as = ganga add_to_array = { ROOT.potential_grant_targets = THIS } }
+			}
 		}
 	}
 
@@ -10460,6 +11442,46 @@ country_event = { #Fate of Awadh
 			modifier = {
 				factor = 0
 				annexations_can_annex = yes
+			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = bihar
+						OR = {
+							is_ally_with = event_target:bihar
+							event_target:bihar = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = ganga
+						OR = {
+							is_ally_with = event_target:ganga
+							event_target:ganga = { is_subject_of = ROOT }
+						}
+					}
+				}
 			}
 		}
 
@@ -10513,11 +11535,19 @@ country_event = { #Fate of Awadh
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
 		438 = { transfer_state_and_notify = yes }
+		1607 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to india_two
@@ -10542,11 +11572,19 @@ country_event = { #Fate of Awadh
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
 		438 = { transfer_state_and_notify = yes }
+		1607 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to india_three
@@ -10571,11 +11609,91 @@ country_event = { #Fate of Awadh
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
 		438 = { transfer_state_and_notify = yes }
+		1607 = { transfer_state_and_notify = yes }
+	}
+
+	option = { #Give to Bihar
+		log = "[GetLogInfo]: event annex.7064 option annex.give_to_bihar"
+		name = annex.give_to_bihar
+		trigger = {
+			has_event_target = bihar
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:bihar }
+				OR = {
+					is_ally_with = event_target:ganga
+				}
+			}
+			modifier = {
+				factor = 0.1
+				event_target:bihar = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:bihar
+					event_target:bihar = { is_subject_of = ROOT }
+				}
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:bihar }
+		438 = { transfer_state_and_notify = yes }
+		1607 = { transfer_state_and_notify = yes }
+	}
+
+	option = { #Give to Ganga
+		log = "[GetLogInfo]: event annex.7064 option annex.give_to_ganga"
+		name = annex.give_to_ganga
+		trigger = {
+			has_event_target = ganga
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:ganga }
+				OR = {
+					is_ally_with = event_target:bihar
+				}
+			}
+			modifier = {
+				factor = 0.1
+				event_target:ganga = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:ganga
+					event_target:ganga = { is_subject_of = ROOT }
+				}
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:ganga }
+		438 = { transfer_state_and_notify = yes }
+		1607 = { transfer_state_and_notify = yes }
 	}
 	
 	option = { #Give to overlord
@@ -10586,6 +11704,7 @@ country_event = { #Fate of Awadh
 		}
 		set_temp_variable = { tag_to_release = overlord }
 		438 = { transfer_state_and_notify = yes }
+		1607 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Integrate
@@ -10595,9 +11714,8 @@ country_event = { #Fate of Awadh
 			annexations_can_annex = yes
 		}
 		
-		every_owned_state = {
-			add_claim_of_ROOT = yes
-		}
+		438 = { add_claim_of_ROOT = yes }
+		1607 = { add_claim_of_ROOT = yes }
 	}
 
 	option = { #Cancel
@@ -10645,6 +11763,32 @@ country_event = { #Fate of Bundelkhand
 					is_indian_unifier = yes
 				}
 				factor = 0
+			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+				}
 			}
 		}
 
@@ -10698,7 +11842,14 @@ country_event = { #Fate of Bundelkhand
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -10727,7 +11878,14 @@ country_event = { #Fate of Bundelkhand
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -10756,7 +11914,14 @@ country_event = { #Fate of Bundelkhand
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -10829,6 +11994,32 @@ country_event = { #Fate of Jabalpur
 				}
 				factor = 0
 			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+				}
+			}
 		}
 
 		set_temp_variable = { tag_to_release = JBP }
@@ -10882,7 +12073,14 @@ country_event = { #Fate of Jabalpur
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -10912,7 +12110,14 @@ country_event = { #Fate of Jabalpur
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -10942,7 +12147,14 @@ country_event = { #Fate of Jabalpur
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -11218,6 +12430,7 @@ country_event = { # Fate of Nepal
 			}
 			determine_indian_ally = yes
 			1259 = { retain_state = yes }
+			1610 = { retain_state = yes }
 		}
 	}
 
@@ -11243,7 +12456,14 @@ country_event = { # Fate of Nepal
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -11272,7 +12492,14 @@ country_event = { # Fate of Nepal
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -11301,7 +12528,14 @@ country_event = { # Fate of Nepal
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -11324,6 +12558,32 @@ country_event = { # Fate of Nepal
 				factor = 40
 				ROOT = {
 					tag = TIB
+				}
+			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
 				}
 			}
 		}
@@ -11388,7 +12648,6 @@ country_event = { # Fate of Nepal
         recheck_annexations = yes
     }
 }
-
 country_event = { # Fate of Terai
 	id = annex.7069
 	title = annexation_1259
@@ -11403,7 +12662,9 @@ country_event = { # Fate of Terai
 				limit = {
 					OR = {
 						is_indian_unifier = yes
-						323 = { is_claim_or_core_of_ROOT = yes } #Madras
+						323 = { is_claim_or_core_of_ROOT = yes } #Nepal
+						328 = { is_claim_or_core_of_ROOT = yes } #Faizabad (Awadh)
+						1607 = { is_claim_or_core_of_ROOT = yes } #Awadh
 					}
 				}
 				save_event_target_as = can_annex
@@ -11425,6 +12686,22 @@ country_event = { # Fate of Terai
 				}
 				var:323.owner = { save_event_target_as = nepal add_to_array = { ROOT.potential_grant_targets = THIS } }
 			}
+			if = {
+				limit = {
+					annexations_india_is_puppet_or_independent_ally_of_ROOT = no
+					328 = { #Faizabad (Awadh)
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							NOT = { tag = event_target:india }
+							NOT = { tag = event_target:india_two }
+							NOT = { tag = event_target:india_three }
+							NOT = { tag = event_target:nepal }
+							ROOT_can_grant_land = yes
+						}
+					}
+				}
+				var:328.owner = { save_event_target_as = awadh add_to_array = { ROOT.potential_grant_targets = THIS } }
+			}
 		}
 	}
 	option = { #Give to india
@@ -11444,13 +12721,21 @@ country_event = { # Fate of Terai
 				NOT = { is_ally_with = event_target:india }
 				OR = { 
 					is_ally_with = event_target:india_two
-					is_ally_with = event_target:nepal
 					is_ally_with = event_target:india_three
+					is_ally_with = event_target:nepal
+					is_ally_with = event_target:awadh
 				}
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -11474,13 +12759,21 @@ country_event = { # Fate of Terai
 				NOT = { is_ally_with = event_target:india_two }
 				OR = { 
 					is_ally_with = event_target:india
-					is_ally_with = event_target:nepal
 					is_ally_with = event_target:india_three
+					is_ally_with = event_target:nepal
+					is_ally_with = event_target:awadh
 				}
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -11506,20 +12799,28 @@ country_event = { # Fate of Terai
 					is_ally_with = event_target:india
 					is_ally_with = event_target:india_two
 					is_ally_with = event_target:nepal
+					is_ally_with = event_target:awadh
 				}
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
 		1259 = { transfer_state_and_notify = yes }
 	}
 
-	option = { #Give to owner of nepal
-		log = "[GetLogInfo]: event annexation_events.7069 option annex.give_to_nepal"
-		name = annex.give_to_nepal
+	option = { #Give to owner of Nepal
+		log = "[GetLogInfo]: event annex.7069 option annex.7069.a"
+		name = annex.7069.a
 		trigger = {
 			has_event_target = nepal
 		}
@@ -11536,15 +12837,61 @@ country_event = { # Fate of Terai
 					is_ally_with = event_target:india
 					is_ally_with = event_target:india_two
 					is_ally_with = event_target:india_three
+					is_ally_with = event_target:awadh
 				}
 			}
 			modifier = {
 				factor = 0.1
-				event_target:nepal = { is_subject = yes }
+				event_target:nepal = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:nepal
+					event_target:nepal = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:nepal }
-		1259 = {	transfer_state_and_notify = yes }
+		1259 = { transfer_state_and_notify = yes }
+	}
+
+	option = { #Give to owner of Awadh
+		log = "[GetLogInfo]: event annex.7069 option annex.7069.b"
+		name = annex.7069.b
+		trigger = {
+			has_event_target = awadh
+		}
+		ai_chance = {
+			base = 70
+			modifier = {
+				factor = 0
+				annexations_can_annex = yes
+			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:awadh }
+				OR = { 
+					is_ally_with = event_target:india
+					is_ally_with = event_target:india_two
+					is_ally_with = event_target:india_three
+					is_ally_with = event_target:nepal
+				}
+			}
+			modifier = {
+				factor = 0.1
+				event_target:awadh = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:awadh
+					event_target:awadh = { is_subject_of = ROOT }
+				}
+			}
+		}
+		set_temp_variable = { tag_to_release = event_target:awadh }
+		1259 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to overlord
@@ -11554,7 +12901,7 @@ country_event = { # Fate of Terai
 			annexations_should_give_lands_to_overlord = yes
 		}
 		set_temp_variable = { tag_to_release = overlord }
-		1259 = { transfer_if_owned = yes }
+		1259 = { transfer_state_and_notify = yes }
 	}  
 
 	option = { #Integrate
@@ -11664,7 +13011,14 @@ country_event = { # Fate of Sikkim/Drenjong
 			}
 			modifier = {
 				factor = 0.1
-				event_target:nepal = { is_subject = yes }
+				event_target:nepal = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:nepal
+					event_target:nepal = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:nepal }
@@ -11693,7 +13047,14 @@ country_event = { # Fate of Sikkim/Drenjong
 			}
 			modifier = {
 				factor = 0.1
-				event_target:calcutta = { is_subject = yes }
+				event_target:calcutta = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:calcutta
+					event_target:calcutta = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:calcutta }
@@ -11722,7 +13083,14 @@ country_event = { # Fate of Sikkim/Drenjong
 			}
 			modifier = {
 				factor = 0.1
-				event_target:bhutan = { is_subject = yes }
+				event_target:bhutan = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:bhutan
+					event_target:bhutan = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:bhutan }
@@ -11741,6 +13109,32 @@ country_event = { # Fate of Sikkim/Drenjong
 			modifier = {
 				factor = 0
 				annexations_can_annex = yes
+			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = nepal
+						OR = {
+							is_ally_with = event_target:nepal
+							event_target:nepal = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = calcutta
+						OR = {
+							is_ally_with = event_target:calcutta
+							event_target:calcutta = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = bhutan
+						OR = {
+							is_ally_with = event_target:bhutan
+							event_target:bhutan = { is_subject_of = ROOT }
+						}
+					}
+				}
 			}
 		}
 
@@ -11945,6 +13339,32 @@ country_event = { # Fate of Chotanagpur/SwaBENya
 					is_indian_unifier = yes
 				}
 			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+				}
+			}
 		}
 
 		set_temp_variable = { tag_to_release = FOM }
@@ -11998,7 +13418,14 @@ country_event = { # Fate of Chotanagpur/SwaBENya
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -12028,7 +13455,14 @@ country_event = { # Fate of Chotanagpur/SwaBENya
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -12058,7 +13492,14 @@ country_event = { # Fate of Chotanagpur/SwaBENya
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -12111,6 +13552,7 @@ country_event = { # Fate of Timor
 		if = {
 			limit = {
 				original_tag = INS
+				is_indonesia_tag = yes
 			}
 			save_event_target_as = can_annex
 		}
@@ -12225,6 +13667,18 @@ country_event = { # Fate of the Moluccas
 	is_triggered_only = yes
 
 	immediate = {
+
+		if = {
+			limit = {
+				OR = {
+					is_indonesia_tag = yes
+					1353 = { is_claim_or_core_of_ROOT = yes } #Western Papua
+					673 = { is_claim_or_core_of_ROOT = yes } #North Sulawesi
+				}
+			}
+			save_event_target_as = can_annex
+		}
+
 		if = {
 			limit = {
 				1353 = { # Western Papua
@@ -12356,6 +13810,7 @@ country_event = { # Fate of The Lesser Sunda Islands
 		if = {
 			limit = {
 				original_tag = INS
+				is_indonesia_tag = yes
 			}
 			save_event_target_as = can_annex
 		}
@@ -12473,6 +13928,7 @@ country_event = { # Fate of the Dutch Sunda Islands
 		if = {
 			limit = {
 				original_tag = INS
+				is_indonesia_tag = yes
 			}
 			save_event_target_as = can_annex
 		}
@@ -12612,6 +14068,32 @@ country_event = { # Fate of Bengal
 				factor = 0
 				annexations_can_annex = yes
 			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+				}
+			}
 		}
 
 		set_temp_variable = { tag_to_release = BAN }
@@ -12669,7 +14151,14 @@ country_event = { # Fate of Bengal
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -12700,7 +14189,14 @@ country_event = { # Fate of Bengal
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -12731,7 +14227,14 @@ country_event = { # Fate of Bengal
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -12834,6 +14337,39 @@ country_event = { # Fate of Circars
 					is_indian_unifier = yes
 				}
 			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = madras
+						OR = {
+							is_ally_with = event_target:madras
+							event_target:madras = { is_subject_of = ROOT }
+						}
+					}
+				}
+			}
 		}
 
 		set_temp_variable = { tag_to_release = ORI }
@@ -12887,7 +14423,14 @@ country_event = { # Fate of Circars
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -12895,6 +14438,9 @@ country_event = { # Fate of Circars
 		1258 = { transfer_state_and_notify = yes }
 		424 = {	transfer_state_and_notify = yes }
 		850 = {	transfer_state_and_notify = yes }
+		1598 = { transfer_state_and_notify = yes }
+		1596 = { transfer_state_and_notify = yes }
+		1597 = { transfer_state_and_notify = yes }
 		
 	}
 
@@ -12921,7 +14467,14 @@ country_event = { # Fate of Circars
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -12929,6 +14482,9 @@ country_event = { # Fate of Circars
 		1258 = { transfer_state_and_notify = yes }
 		424 = {	transfer_state_and_notify = yes }
 		850 = {	transfer_state_and_notify = yes }
+		1598 = { transfer_state_and_notify = yes }
+		1596 = { transfer_state_and_notify = yes }
+		1597 = { transfer_state_and_notify = yes }
 		
 	}
 
@@ -12955,7 +14511,14 @@ country_event = { # Fate of Circars
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -12963,6 +14526,9 @@ country_event = { # Fate of Circars
 		1258 = { transfer_state_and_notify = yes }
 		424 = {	transfer_state_and_notify = yes }
 		850 = {	transfer_state_and_notify = yes }
+		1598 = { transfer_state_and_notify = yes }
+		1596 = { transfer_state_and_notify = yes }
+		1597 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to owner of Madras
@@ -12988,7 +14554,14 @@ country_event = { # Fate of Circars
 			}
 			modifier = {
 				factor = 0.1
-				event_target:madras = { is_subject = yes }
+				event_target:madras = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:madras
+					event_target:madras = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:madras }
@@ -12996,6 +14569,9 @@ country_event = { # Fate of Circars
 		1258 = { transfer_state_and_notify = yes }
 		424 = {	transfer_state_and_notify = yes }
 		850 = {	transfer_state_and_notify = yes }
+		1598 = { transfer_state_and_notify = yes }
+		1596 = { transfer_state_and_notify = yes }
+		1597 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to overlord
@@ -13005,7 +14581,13 @@ country_event = { # Fate of Circars
 			annexations_should_give_lands_to_overlord = yes
 		}
 		set_temp_variable = { tag_to_release = overlord }
-		ORI = { set_transfer_target_cores = yes }
+		1110 = { transfer_state_and_notify = yes }
+		1258 = { transfer_state_and_notify = yes }
+		424 = {	transfer_state_and_notify = yes }
+		850 = {	transfer_state_and_notify = yes }
+		1598 = { transfer_state_and_notify = yes }
+		1596 = { transfer_state_and_notify = yes }
+		1597 = { transfer_state_and_notify = yes }
 		transfer_targeted_territory = yes
 	}
 
@@ -13019,6 +14601,9 @@ country_event = { # Fate of Circars
 		1258 = { add_claim_of_ROOT = yes }
 		424 = {	add_claim_of_ROOT = yes }
 		850 = {	add_claim_of_ROOT = yes }
+		1598 = { add_claim_of_ROOT = yes }
+		1596 = { add_claim_of_ROOT = yes }
+		1597 = { add_claim_of_ROOT = yes }
 	}
 
 	option = { # Cancel
@@ -13092,11 +14677,19 @@ country_event = { # Fate of Mysore
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
 		425 = { transfer_state_and_notify = yes }
+		1600 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to india_two
@@ -13122,11 +14715,19 @@ country_event = { # Fate of Mysore
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
 		425 = { transfer_state_and_notify = yes }
+		1600 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to india_three
@@ -13152,11 +14753,19 @@ country_event = { # Fate of Mysore
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
 		425 = { transfer_state_and_notify = yes }
+		1600 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to owner of Madras
@@ -13182,11 +14791,19 @@ country_event = { # Fate of Mysore
 			}
 			modifier = {
 				factor = 0.1
-				event_target:madras = { is_subject = yes }
+				event_target:madras = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:madras
+					event_target:madras = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:madras }
 		425 = {	transfer_state_and_notify = yes }
+		1600 = { transfer_state_and_notify = yes }
 	}
 
 	option = { # Release Mysore
@@ -13205,6 +14822,39 @@ country_event = { # Fate of Mysore
 				factor = 0
 				ROOT = {
 					is_indian_unifier = yes
+				}
+			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = madras
+						OR = {
+							is_ally_with = event_target:madras
+							event_target:madras = { is_subject_of = ROOT }
+						}
+					}
 				}
 			}
 		}
@@ -13245,6 +14895,7 @@ country_event = { # Fate of Mysore
 		}
 		set_temp_variable = { tag_to_release = overlord }
 		425 = {	transfer_state_and_notify = yes }
+		1600 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Integrate
@@ -13253,9 +14904,8 @@ country_event = { # Fate of Mysore
 		trigger = {
 			annexations_can_annex = yes
 		}
-		425 = {
-			add_claim_of_ROOT = yes
-		}
+		425 = { add_claim_of_ROOT = yes }
+		1600 = { add_claim_of_ROOT = yes }
 	}
 
 	option = { # Cancel
@@ -13288,7 +14938,6 @@ country_event = { # Fate of Madras
 			}
 			determine_indian_ally = yes
 			849 = { retain_state = yes }
-			1112 = { retain_state = yes }
 			1263 = { retain_state = yes }
 		}
 	}
@@ -13304,6 +14953,32 @@ country_event = { # Fate of Madras
 			modifier = {
 				factor = 0
 				annexations_can_annex = yes
+			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+				}
 			}
 		}
 
@@ -13357,7 +15032,14 @@ country_event = { # Fate of Madras
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -13388,7 +15070,14 @@ country_event = { # Fate of Madras
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -13419,7 +15108,14 @@ country_event = { # Fate of Madras
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -13472,6 +15168,16 @@ country_event = { # Fate of Hyderabad
 	
 	immediate = {
 		hidden_effect = { 
+			every_state = {
+				if = {
+					limit = { is_hyderabad = no }
+					remove_core_of = HYD
+				}
+				else = {
+					add_core_of = HYD
+				}
+				remove_claim_by = HYD
+			}
 			if = {
 				limit = {
 					OR = {
@@ -13481,14 +15187,6 @@ country_event = { # Fate of Hyderabad
 				save_event_target_as = can_annex
 			}
 			determine_indian_ally = yes
-			847 = { retain_state = yes }
-			429 = { retain_state = yes }
-			844 = { retain_state = yes }
-			852 = { retain_state = yes } 
-			854 = { retain_state = yes }
-			1111 = { retain_state = yes } 
-			1257 = { retain_state = yes }
-			1274 = { retain_state = yes }
 		}
 	}
 	
@@ -13503,6 +15201,32 @@ country_event = { # Fate of Hyderabad
 			modifier = {
 				factor = 0
 				annexations_can_annex = yes
+			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+				}
 			}
 		}
 
@@ -13556,11 +15280,26 @@ country_event = { # Fate of Hyderabad
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
-		427 = { transfer_state_and_notify = yes }
+		every_owned_state = {
+			if = {
+				limit = { 
+					is_hyderabad = yes 
+					is_valid_annexation_state = yes
+				}
+				transfer_state_and_notify = yes
+			}
+		}
 	}
 
 	option = { #Give to india_two
@@ -13585,11 +15324,26 @@ country_event = { # Fate of Hyderabad
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
-		427 = { transfer_state_and_notify = yes }
+		every_owned_state = {
+			if = {
+				limit = { 
+					is_hyderabad = yes 
+					is_valid_annexation_state = yes
+				}
+				transfer_state_and_notify = yes
+			}
+		}
 	}
 
 	option = { #Give to india_three
@@ -13614,11 +15368,26 @@ country_event = { # Fate of Hyderabad
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
-		427 = { transfer_state_and_notify = yes }
+		every_owned_state = {
+			if = {
+				limit = { 
+					is_hyderabad = yes 
+					is_valid_annexation_state = yes
+				}
+				transfer_state_and_notify = yes
+			}
+		}
 	}
 
 	option = { #Give to overlord
@@ -13628,35 +15397,30 @@ country_event = { # Fate of Hyderabad
 			annexations_should_give_lands_to_overlord = yes
 		}
 		set_temp_variable = { tag_to_release = overlord }
-		HYD = { set_transfer_target_cores = yes }
-		transfer_targeted_territory = yes
+		every_owned_state = {
+			if = {
+				limit = { 
+					is_hyderabad = yes 
+					is_valid_annexation_state = yes
+				}
+				transfer_state_and_notify = yes
+			}
+		}
 	}
 
 	option = { #Integrate
 		log = "[GetLogInfo]: event annex.7081 option annex.integration"
 		name = annex.integration
 		trigger = {
-			OR = {
-				annexations_can_annex = yes
-				tag = BAN
-				tag = BEN
-			}
-		}
-		ai_chance = {
-			base = 0
-			modifier = {
-				factor = 100
-				annexations_can_annex = yes
-			}
-			modifier = {
-				factor = 100
-				ROOT = {
-					is_indian_unifier = yes
-				}
-			}
+			annexations_can_annex = yes
 		}
 		every_owned_state = {
-			add_claim_of_ROOT = yes
+			if = {
+				limit = { 
+					is_hyderabad = yes 
+				}
+				add_claim_of_ROOT = yes
+			}
 		}
 	}
 
@@ -13751,7 +15515,14 @@ country_event = { # Fate of Surate
 			}
 			modifier = {
 				factor = 0.1
-				event_target:hyderabad = { is_subject = yes }
+				event_target:hyderabad = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:hyderabad
+					event_target:hyderabad = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:hyderabad }
@@ -13782,7 +15553,14 @@ country_event = { # Fate of Surate
 			}
 			modifier = {
 				factor = 0.1
-				event_target:gujarat = { is_subject = yes }
+				event_target:gujarat = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:gujarat
+					event_target:gujarat = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:gujarat }
@@ -13813,7 +15591,14 @@ country_event = { # Fate of Surate
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -13844,7 +15629,14 @@ country_event = { # Fate of Surate
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -13875,7 +15667,14 @@ country_event = { # Fate of Surate
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -13974,7 +15773,14 @@ country_event = { # Fate of Deccan
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -13982,6 +15788,8 @@ country_event = { # Fate of Deccan
 		847 = { transfer_state_and_notify = yes }
 		852 = { transfer_state_and_notify = yes }
 		844 = { transfer_state_and_notify = yes }
+		1601 = { transfer_state_and_notify = yes }
+		1602 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to india_two
@@ -14007,7 +15815,14 @@ country_event = { # Fate of Deccan
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -14015,6 +15830,8 @@ country_event = { # Fate of Deccan
 		847 = { transfer_state_and_notify = yes }
 		852 = { transfer_state_and_notify = yes }
 		844 = { transfer_state_and_notify = yes }
+		1601 = { transfer_state_and_notify = yes }
+		1602 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to india_three
@@ -14040,7 +15857,14 @@ country_event = { # Fate of Deccan
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -14048,6 +15872,8 @@ country_event = { # Fate of Deccan
 		847 = { transfer_state_and_notify = yes }
 		852 = { transfer_state_and_notify = yes }
 		844 = { transfer_state_and_notify = yes }
+		1601 = { transfer_state_and_notify = yes }
+		1602 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Leave Deccan and its surroundings to Hyderabad
@@ -14073,7 +15899,14 @@ country_event = { # Fate of Deccan
 			}
 			modifier = {
 				factor = 0.1
-				event_target:hyderabad = { is_subject = yes }
+				event_target:hyderabad = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:hyderabad
+					event_target:hyderabad = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:hyderabad }
@@ -14081,6 +15914,8 @@ country_event = { # Fate of Deccan
 		847 = { transfer_state_and_notify = yes }
 		852 = { transfer_state_and_notify = yes }
 		844 = { transfer_state_and_notify = yes }
+		1601 = { transfer_state_and_notify = yes }
+		1602 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to overlord
@@ -14094,6 +15929,8 @@ country_event = { # Fate of Deccan
 		847 = { transfer_state_and_notify = yes }
 		852 = { transfer_state_and_notify = yes }
 		844 = { transfer_state_and_notify = yes }
+		1601 = { transfer_state_and_notify = yes }
+		1602 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Integrate
@@ -14106,6 +15943,8 @@ country_event = { # Fate of Deccan
 		847 = { add_claim_of_ROOT = yes }
 		852 = { add_claim_of_ROOT = yes }
 		844 = { add_claim_of_ROOT = yes }
+		1601 = { add_claim_of_ROOT = yes }
+		1602 = { add_claim_of_ROOT = yes }
 	}
 
 	option = { # Cancel
@@ -14198,7 +16037,14 @@ country_event = { # Fate of Berar
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -14230,7 +16076,14 @@ country_event = { # Fate of Berar
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -14262,7 +16115,14 @@ country_event = { # Fate of Berar
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -14294,7 +16154,14 @@ country_event = { # Fate of Berar
 			}
 			modifier = {
 				factor = 0.1
-				event_target:hyderabad = { is_subject = yes }
+				event_target:hyderabad = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:hyderabad
+					event_target:hyderabad = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:hyderabad }
@@ -14326,7 +16193,14 @@ country_event = { # Fate of Berar
 			}
 			modifier = {
 				factor = 0.1
-				event_target:jabalpur = { is_subject = yes }
+				event_target:jabalpur = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:jabalpur
+					event_target:jabalpur = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:jabalpur }
@@ -14427,7 +16301,14 @@ country_event = { # Fate of Travancore
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -14457,7 +16338,14 @@ country_event = { # Fate of Travancore
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -14487,7 +16375,14 @@ country_event = { # Fate of Travancore
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -14517,7 +16412,14 @@ country_event = { # Fate of Travancore
 			}
 			modifier = {
 				factor = 0.1
-				event_target:madras = { is_subject = yes }
+				event_target:madras = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:madras
+					event_target:madras = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:madras }
@@ -14540,6 +16442,39 @@ country_event = { # Fate of Travancore
 				factor = 0
 				ROOT = {
 					is_indian_unifier = yes
+				}
+			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = madras
+						OR = {
+							is_ally_with = event_target:madras
+							event_target:madras = { is_subject_of = ROOT }
+						}
+					}
 				}
 			}
 		}
@@ -14662,7 +16597,14 @@ country_event = { # Fate of Goa
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -14692,7 +16634,14 @@ country_event = { # Fate of Goa
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -14722,7 +16671,14 @@ country_event = { # Fate of Goa
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -14752,7 +16708,14 @@ country_event = { # Fate of Goa
 			}
 			modifier = {
 				factor = 0.1
-				event_target:hyderabad = { is_subject = yes }
+				event_target:hyderabad = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:hyderabad
+					event_target:hyderabad = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:hyderabad }
@@ -14844,6 +16807,32 @@ country_event = { # Fate of East Bengal/BEN
 					is_indian_unifier = yes
 				}
 			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+				}
+			}
 		}
 
 		set_temp_variable = { tag_to_release = BEN }
@@ -14895,7 +16884,14 @@ country_event = { # Fate of East Bengal/BEN
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -14927,7 +16923,14 @@ country_event = { # Fate of East Bengal/BEN
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -14959,7 +16962,14 @@ country_event = { # Fate of East Bengal/BEN
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -15018,11 +17028,11 @@ country_event = { # Fate of Burma
 					limit = {
 						is_burma = yes
 					}
-					add_core_of = BUR
+					add_core_of = BRM
 				}
 				else = { 
-					remove_core_of = BUR
-					remove_claim_by = BUR
+					remove_core_of = BRM
+					remove_claim_by = BRM
 				}
 			}
 			if = {
@@ -15072,9 +17082,21 @@ country_event = { # Fate of Burma
 				factor = 0
 				annexations_can_annex = yes
 			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+				}
+			}
 		}
 
-		set_temp_variable = { tag_to_release = BUR }
+		set_temp_variable = { tag_to_release = BRM }
 		release_targeted_tag = yes
 
 		if = {
@@ -15083,9 +17105,9 @@ country_event = { # Fate of Burma
 					has_monarchist_government = yes
 				}
 			}
-			BUR = {
+			BRM = {
 				drop_cosmetic_tag = yes
-				set_cosmetic_tag = BUR_Occupied_Monarchy
+				set_cosmetic_tag = BRM_Occupied_Monarchy
 			}
 		}
 
@@ -15095,9 +17117,9 @@ country_event = { # Fate of Burma
 					has_republican_government = yes
 				}
 			}
-			BUR = {
+			BRM = {
 				drop_cosmetic_tag = yes
-				set_cosmetic_tag = BUR_Occupied_Republic
+				set_cosmetic_tag = BRM_Occupied_Republic
 			}
 		}
 	}
@@ -15120,11 +17142,18 @@ country_event = { # Fate of Burma
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
-		BUR = { set_transfer_target_cores = yes }
+		BRM = { set_transfer_target_cores = yes }
 		transfer_targeted_territory = yes
 	}
 
@@ -15135,7 +17164,7 @@ country_event = { # Fate of Burma
 			annexations_should_give_lands_to_overlord = yes
 		}
 		set_temp_variable = { tag_to_release = overlord }
-		BUR = { set_transfer_target_cores = yes }
+		BRM = { set_transfer_target_cores = yes }
 		transfer_targeted_territory = yes
 	}
 
@@ -15145,7 +17174,7 @@ country_event = { # Fate of Burma
 		trigger = {
 			annexations_can_annex = yes
 		}
-		BUR = { add_claim_of_ROOT_on_valid_cores = yes }
+		BRM = { add_claim_of_ROOT_on_valid_cores = yes }
 	}
 
 	option = { # Cancel
@@ -15469,38 +17498,7 @@ country_event = { # Fate of Arunachal
 		trigger = {
 			annexations_can_annex = yes
 		}
-		ai_chance = {
-			base = 0
-			modifier = {
-				factor = 100
-				annexations_can_annex = yes
-			}
-			modifier = {
-				factor = 100
-				ROOT = {
-					tag = NEP
-				}
-			}
-			modifier = {
-				factor = 100
-				ROOT = {
-					tag = TIB
-				}
-			}
-			modifier = {
-				factor = 100
-				ROOT = {
-					tag = CHI
-				}
-			}
-			modifier = {
-				factor = 100
-				ROOT = {
-					tag = ROC
-				}
-			}
-		}
-		every_owned_state = {
+		434 = {
 			add_claim_of_ROOT = yes
 		}
 	}
@@ -16190,6 +18188,7 @@ country_event = { #Fate of Lampung
 					original_tag = ACE
 					original_tag = INS
 					original_tag = KRA
+					is_indonesia_tag = yes
                 }
             }
             save_event_target_as = can_annex
@@ -16460,6 +18459,7 @@ country_event = { # Fate of Banten
 					original_tag = ACE
 					original_tag = INS
 					original_tag = KRA
+					is_indonesia_tag = yes
 				}
 			}
 			save_event_target_as = can_annex
@@ -17134,6 +19134,7 @@ country_event = { # Fate of Pattani
 		log = "[GetLogInfo]: event annex.7103 option annex.7103.a"
 		name = annex.7103.a
 		trigger = {
+			is_subject = no
 			has_event_target = siam
 		}
 		ai_chance = {
@@ -17155,15 +19156,16 @@ country_event = { # Fate of Pattani
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:siam }
-		1125 = { transfer_state_and_notify = yes } #
-		1140 = { transfer_state_and_notify = yes } #
-		1142 = { transfer_state_and_notify = yes } #
+		1125 = { transfer_state_and_notify = yes }
+		1140 = { transfer_state_and_notify = yes }
+		1142 = { transfer_state_and_notify = yes }
 	}
 	
 	option = { #Give it to Malaya
 		log = "[GetLogInfo]: event annex.7103 option annex.7103.b"
 		name = annex.7103.b
 		trigger = {
+			is_subject = no
 			has_event_target = malaya
 		}
 		ai_chance = {
@@ -17184,10 +19186,10 @@ country_event = { # Fate of Pattani
 				event_target:malaya = { is_subject = yes }
 			}
 		}
-		set_temp_variable = { tag_to_release = event_target:siam }
-		1125 = { transfer_state_and_notify = yes } #
-		1140 = { transfer_state_and_notify = yes } #
-		1142 = { transfer_state_and_notify = yes } #
+		set_temp_variable = { tag_to_release = event_target:malaya }
+		1125 = { transfer_state_and_notify = yes }
+		1140 = { transfer_state_and_notify = yes }
+		1142 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to overlord
@@ -17197,9 +19199,9 @@ country_event = { # Fate of Pattani
 			annexations_should_give_lands_to_overlord = yes
 		}
 		set_temp_variable = { tag_to_release = overlord }
-		1125 = { transfer_if_owned = yes }
-		1140 = { transfer_if_owned = yes }
-		1142 = { transfer_state_and_notify = yes } 
+		1125 = { transfer_state_and_notify = yes }
+		1140 = { transfer_state_and_notify = yes }
+		1142 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Integrate
@@ -17210,7 +19212,7 @@ country_event = { # Fate of Pattani
 		}
 		1125 = { add_claim_of_ROOT = yes }
 		1140 = { add_claim_of_ROOT = yes }
-		1142 = { add_claim_of_ROOT = yes } 
+		1142 = { add_claim_of_ROOT = yes }
 	}
 
 	option = { # Cancel
@@ -17223,7 +19225,6 @@ country_event = { # Fate of Pattani
         recheck_annexations = yes
     }
 }
-
 country_event = { # Fate of Singapore
 	id = annex.7104
 	title = annexation_decision_916
@@ -17231,20 +19232,45 @@ country_event = { # Fate of Singapore
 	picture = GFX_report_PB_Peace_Deals_Asia
 
 	is_triggered_only = yes
-	
+
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = {
+					OR = {
+						916 = { is_claim_or_core_of_ROOT = yes }
+						original_tag = MAL
+						original_tag = SIA
+					}
+				}
+				save_event_target_as = can_annex
+			}
+			if = {
+				limit = {
+					MAL = {
+						exists = yes
+					}
+				}
+				MAL = { save_event_target_as = malaya }
+			}
+			if = {
+				limit = {
+					SIA = {
+						exists = yes
+						owns_state = 336
+						NOT = { tag = event_target:malaya }
+					}
+				}
+				SIA = { save_event_target_as = siam }
+			}
+		}
+	}
+
 	option = { #Release Singapore
 		log = "[GetLogInfo]: event annex.7104 option annex.7104.a"
 		name = annex.7104.a
 		trigger = {
 			is_subject = no
-			SIA = {
-				exists = yes
-			}
-			ROOT = {
-				NOT = {
-					tag = SIA
-				}
-			}
 		}
 		ai_chance = {
 			base = 100
@@ -17256,14 +19282,14 @@ country_event = { # Fate of Singapore
 
 		set_temp_variable = { tag_to_release = SNG }
 		release_targeted_tag = yes
-		
+
 		if = {
 			limit = {
 				ROOT = {
 					has_monarchist_government = yes
 				}
 			}
-			SIA = {
+			SNG = {
 				drop_cosmetic_tag = yes
 				set_cosmetic_tag = SNG_Occupied_Monarchy
 			}
@@ -17275,7 +19301,7 @@ country_event = { # Fate of Singapore
 					has_republican_government = yes
 				}
 			}
-			SIA = {
+			SNG = {
 				drop_cosmetic_tag = yes
 				set_cosmetic_tag = SNG_Occupied_Republic
 			}
@@ -17287,14 +19313,7 @@ country_event = { # Fate of Singapore
 		name = annex.7104.b
 		trigger = {
 			is_subject = no
-			MAL = {
-				exists = yes
-			}
-			ROOT = {
-				NOT = {
-					tag = MAL
-				}
-			}
+			has_event_target = malaya
 		}
 		ai_chance = {
 			base = 70
@@ -17302,12 +19321,18 @@ country_event = { # Fate of Singapore
 				factor = 0
 				annexations_can_annex = yes
 			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:malaya }
+			}
+			modifier = {
+				factor = 0.1
+				event_target:malaya = { is_subject = yes }
+			}
 		}
-		
-		MAL = {
-			transfer_state = 916
-		}
-		916 = { add_claim_by = MAL }
+
+		set_temp_variable = { tag_to_release = event_target:malaya }
+		916 = { transfer_state_and_notify = yes }
 	}
 	
 	option = { #Give it to Siam
@@ -17315,15 +19340,7 @@ country_event = { # Fate of Singapore
 		name = annex.7104.c
 		trigger = {
 			is_subject = no
-			SIA = {
-				exists = yes
-				owns_state = 336
-			}
-			ROOT = {
-				NOT = {
-					tag = MAL
-				}
-			}
+			has_event_target = siam
 		}
 		ai_chance = {
 			base = 70
@@ -17331,12 +19348,18 @@ country_event = { # Fate of Singapore
 				factor = 0
 				annexations_can_annex = yes
 			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:siam }
+			}
+			modifier = {
+				factor = 0.1
+				event_target:siam = { is_subject = yes }
+			}
 		}
-		
-		SIA = {
-			transfer_state = 916
-		}
-		916 = { add_claim_by = SIA }
+
+		set_temp_variable = { tag_to_release = event_target:siam }
+		916 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to overlord
@@ -17346,32 +19369,14 @@ country_event = { # Fate of Singapore
 			annexations_should_give_lands_to_overlord = yes
 		}
 		set_temp_variable = { tag_to_release = overlord }
-		916 = { transfer_if_owned = yes }
+		916 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Integrate
 		log = "[GetLogInfo]: event annex.7104 option annex.integration"
 		name = annex.integration
 		trigger = {
-			OR = {
-				annexations_can_annex = yes
-				tag = BFE
-				tag = MAL
-			}
-		}
-		ai_chance = {
-			base = 0
-			modifier = {
-				factor = 100
-				annexations_can_annex = yes
-			}
-			modifier = {
-				factor = 100
-				ROOT = {
-					tag = BFE
-					tag = MAL
-				}
-			}
+			annexations_can_annex = yes
 		}
 		916 = {
 			add_claim_of_ROOT = yes
@@ -17396,20 +19401,63 @@ country_event = { # Fate of Sainyabuli
 	picture = GFX_report_PB_Peace_Deals_Asia
 
 	is_triggered_only = yes
-	
+
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = {
+					OR = {
+						original_tag = BFE
+						1120 = { is_claim_or_core_of_ROOT = yes }
+						1121 = { is_claim_or_core_of_ROOT = yes }
+						670 = { is_claim_or_core_of_ROOT = yes }
+					}
+				}
+				save_event_target_as = can_annex
+			}
+			if = {
+				limit = {
+					1121 = { #Lanna (Siam core)
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							ROOT_can_grant_land = yes
+						}
+					}
+				}
+				var:1121.owner = { save_event_target_as = siam }
+			}
+			if = {
+				limit = {
+					670 = { #Luang Prabang (Laos core)
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							ROOT_can_grant_land = yes
+							NOT = { tag = event_target:siam }
+						}
+					}
+				}
+				var:670.owner = { save_event_target_as = laos }
+			}
+			if = {
+				limit = {
+					BFE = {
+						exists = yes
+						owns_state = 670
+						NOT = { tag = event_target:siam }
+						NOT = { tag = event_target:laos }
+					}
+				}
+				BFE = { save_event_target_as = far_east }
+			}
+		}
+	}
+
 	option = { #Leave it to Siam
 		log = "[GetLogInfo]: event annex.7105 option annex.7105.a"
 		name = annex.7105.a
 		trigger = {
 			is_subject = no
-			SIA = {
-				exists = yes
-			}
-			ROOT = {
-				NOT = {
-					tag = SIA
-				}
-			}
+			has_event_target = siam
 		}
 		ai_chance = {
 			base = 100
@@ -17417,27 +19465,26 @@ country_event = { # Fate of Sainyabuli
 				factor = 0
 				annexations_can_annex = yes
 			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:siam }
+			}
+			modifier = {
+				factor = 0.1
+				event_target:siam = { is_subject = yes }
+			}
 		}
 
-		SIA = {
-			transfer_state = 1120
-		}
-		1120 = { add_claim_by = SIA }
+		set_temp_variable = { tag_to_release = event_target:siam }
+		1120 = { transfer_state_and_notify = yes }
 	}
-	
+
 	option = { #Give it to Laos
 		log = "[GetLogInfo]: event annex.7105 option annex.7105.b"
 		name = annex.7105.b
 		trigger = {
 			is_subject = no
-			LAO = {
-				exists = yes
-			}
-			ROOT = {
-				NOT = {
-					tag = LAO
-				}
-			}
+			has_event_target = laos
 		}
 		ai_chance = {
 			base = 70
@@ -17445,28 +19492,26 @@ country_event = { # Fate of Sainyabuli
 				factor = 0
 				annexations_can_annex = yes
 			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:laos }
+			}
+			modifier = {
+				factor = 0.1
+				event_target:laos = { is_subject = yes }
+			}
 		}
-		
-		LAO = {
-			transfer_state = 1120
-		}
-		1120 = { add_claim_by = LAO }
+
+		set_temp_variable = { tag_to_release = event_target:laos }
+		1120 = { transfer_state_and_notify = yes }
 	}
-	
+
 	option = { #Give it to the Far East
 		log = "[GetLogInfo]: event annex.7105 option annex.7105.c"
 		name = annex.7105.c
 		trigger = {
 			is_subject = no
-			BFE = {
-				exists = yes
-				owns_state = 670
-			}
-			ROOT = {
-				NOT = {
-					tag = BFE
-				}
-			}
+			has_event_target = far_east
 		}
 		ai_chance = {
 			base = 70
@@ -17474,12 +19519,18 @@ country_event = { # Fate of Sainyabuli
 				factor = 0
 				annexations_can_annex = yes
 			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:far_east }
+			}
+			modifier = {
+				factor = 0.1
+				event_target:far_east = { is_subject = yes }
+			}
 		}
-		
-		BFE = {
-			transfer_state = 1120
-		}
-		1120 = { add_claim_by = BFE }
+
+		set_temp_variable = { tag_to_release = event_target:far_east }
+		1120 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to overlord
@@ -17489,35 +19540,16 @@ country_event = { # Fate of Sainyabuli
 			annexations_should_give_lands_to_overlord = yes
 		}
 		set_temp_variable = { tag_to_release = overlord }
-		1120 = { transfer_if_owned = yes }
+		1120 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Integrate
 		log = "[GetLogInfo]: event annex.7105 option annex.integration"
 		name = annex.integration
 		trigger = {
-			OR = {
-				annexations_can_annex = yes
-				tag = SIA
-				tag = BFE
-				tag = LAO
-			}
+			annexations_can_annex = yes
 		}
-		ai_chance = {
-			base = 0
-			modifier = {
-				factor = 100
-				annexations_can_annex = yes
-			}
-			modifier = {
-				factor = 100
-				ROOT = {
-					tag = SIA
-					tag = BFE
-					tag = LAO
-				}
-			}
-		}
+
 		1120 = {
 			add_claim_of_ROOT = yes
 		}
@@ -17530,31 +19562,74 @@ country_event = { # Fate of Sainyabuli
 	}
 
 	after = {
-        recheck_annexations = yes
-    }
+		recheck_annexations = yes
+	}
 }
 
 country_event = { # Fate of Battambang
 	id = annex.7106
-	title = annexation_decision_1117
-	desc = annexation_decision_1117_desc
+	title = annexation_1117
+	desc = annexation_1117_desc
 	picture = GFX_report_PB_Peace_Deals_Asia
 
 	is_triggered_only = yes
-	
+
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = {
+					OR = {
+						original_tag = BFE
+						1117 = { is_claim_or_core_of_ROOT = yes }
+						741 = { is_claim_or_core_of_ROOT = yes }
+						1415 = { is_claim_or_core_of_ROOT = yes }
+					}
+				}
+				save_event_target_as = can_annex
+			}
+			if = {
+				limit = {
+					1415 = { #Rayong (Siam core)
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							ROOT_can_grant_land = yes
+						}
+					}
+				}
+				var:1415.owner = { save_event_target_as = siam }
+			}
+			if = {
+				limit = {
+					741 = { #Phnom Penh (Cambodia core)
+						annexations_state_owner_is_valid_grant_target = yes
+						owner = {
+							ROOT_can_grant_land = yes
+							NOT = { tag = event_target:siam }
+						}
+					}
+				}
+				var:741.owner = { save_event_target_as = cambodia }
+			}
+			if = {
+				limit = {
+					BFE = {
+						exists = yes
+						owns_state = 670
+						NOT = { tag = event_target:siam }
+						NOT = { tag = event_target:cambodia }
+					}
+				}
+				BFE = { save_event_target_as = far_east }
+			}
+		}
+	}
+
 	option = { #Leave it to Siam
 		log = "[GetLogInfo]: event annex.7106 option annex.7106.a"
 		name = annex.7106.a
 		trigger = {
 			is_subject = no
-			SIA = {
-				exists = yes
-			}
-			ROOT = {
-				NOT = {
-					tag = SIA
-				}
-			}
+			has_event_target = siam
 		}
 		ai_chance = {
 			base = 100
@@ -17562,27 +19637,26 @@ country_event = { # Fate of Battambang
 				factor = 0
 				annexations_can_annex = yes
 			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:siam }
+			}
+			modifier = {
+				factor = 0.1
+				event_target:siam = { is_subject = yes }
+			}
 		}
 
-		SIA = {
-			transfer_state = 1117
-		}
-		1117 = { add_claim_by = SIA }
+		set_temp_variable = { tag_to_release = event_target:siam }
+		1117 = { transfer_state_and_notify = yes }
 	}
-	
+
 	option = { #Give it to Cambodia
 		log = "[GetLogInfo]: event annex.7106 option annex.7106.b"
 		name = annex.7106.b
 		trigger = {
 			is_subject = no
-			CAM = {
-				exists = yes
-			}
-			ROOT = {
-				NOT = {
-					tag = CAM
-				}
-			}
+			has_event_target = cambodia
 		}
 		ai_chance = {
 			base = 70
@@ -17590,28 +19664,26 @@ country_event = { # Fate of Battambang
 				factor = 0
 				annexations_can_annex = yes
 			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:cambodia }
+			}
+			modifier = {
+				factor = 0.1
+				event_target:cambodia = { is_subject = yes }
+			}
 		}
-		
-		CAM = {
-			transfer_state = 1117
-		}
-		1117 = { add_claim_by = CAM }
+
+		set_temp_variable = { tag_to_release = event_target:cambodia }
+		1117 = { transfer_state_and_notify = yes }
 	}
-	
+
 	option = { #Give it to the Far East
 		log = "[GetLogInfo]: event annex.7106 option annex.7106.c"
 		name = annex.7106.c
 		trigger = {
 			is_subject = no
-			BFE = {
-				exists = yes
-				owns_state = 670
-			}
-			ROOT = {
-				NOT = {
-					tag = BFE
-				}
-			}
+			has_event_target = far_east
 		}
 		ai_chance = {
 			base = 70
@@ -17619,12 +19691,18 @@ country_event = { # Fate of Battambang
 				factor = 0
 				annexations_can_annex = yes
 			}
+			modifier = {
+				factor = 0
+				NOT = { is_ally_with = event_target:far_east }
+			}
+			modifier = {
+				factor = 0.1
+				event_target:far_east = { is_subject = yes }
+			}
 		}
-		
-		BFE = {
-			transfer_state = 1117
-		}
-		1117 = { add_claim_by = BFE }
+
+		set_temp_variable = { tag_to_release = event_target:far_east }
+		1117 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Give to overlord
@@ -17634,49 +19712,30 @@ country_event = { # Fate of Battambang
 			annexations_should_give_lands_to_overlord = yes
 		}
 		set_temp_variable = { tag_to_release = overlord }
-		1117 = { transfer_if_owned = yes }
+		1117 = { transfer_state_and_notify = yes }
 	}
 
 	option = { #Integrate
 		log = "[GetLogInfo]: event annex.7106 option annex.integration"
 		name = annex.integration
 		trigger = {
-			OR = {
-				annexations_can_annex = yes
-				tag = SIA
-				tag = BFE
-				tag = CAM
-			}
+			annexations_can_annex = yes
 		}
-		ai_chance = {
-			base = 0
-			modifier = {
-				factor = 100
-				annexations_can_annex = yes
-			}
-			modifier = {
-				factor = 100
-				ROOT = {
-					tag = SIA
-					tag = BFE
-					tag = CAM
-				}
-			}
-		}
+
 		1117 = {
 			add_claim_of_ROOT = yes
 		}
 	}
 
-	option = { # Cancel
+	option = { #Cancel
 		log = "[GetLogInfo]: event annex.7106 option annex.cancel"
 		name = annex.cancel
 		ai_chance = { base = 0 }
 	}
 
 	after = {
-        recheck_annexations = yes
-    }
+		recheck_annexations = yes
+	}
 }
 
 country_event = { # Fate of Nanning
@@ -18819,6 +20878,32 @@ country_event = { # Fate of Assam
 				factor = 0
 				annexations_can_annex = yes
 			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = india
+						OR = {
+							is_ally_with = event_target:india
+							event_target:india = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_two
+						OR = {
+							is_ally_with = event_target:india_two
+							event_target:india_two = { is_subject_of = ROOT }
+						}
+					}
+					AND = {
+						has_event_target = india_three
+						OR = {
+							is_ally_with = event_target:india_three
+							event_target:india_three = { is_subject_of = ROOT }
+						}
+					}
+				}
+			}
 		}
 		set_temp_variable = { tag_to_release = ASM }
 		release_targeted_tag = yes
@@ -18867,7 +20952,14 @@ country_event = { # Fate of Assam
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india = { is_subject = yes }
+				event_target:india = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india
+					event_target:india = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india }
@@ -18896,7 +20988,14 @@ country_event = { # Fate of Assam
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_two = { is_subject = yes }
+				event_target:india_two = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_two
+					event_target:india_two = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_two }
@@ -18925,7 +21024,14 @@ country_event = { # Fate of Assam
 			}
 			modifier = {
 				factor = 0.1
-				event_target:india_three = { is_subject = yes }
+				event_target:india_three = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:india_three
+					event_target:india_three = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:india_three }
@@ -19613,6 +21719,18 @@ country_event = { #Fate of Ceylon
 				factor = 0
 				annexations_can_annex = yes
 			}
+			modifier = { #  prefer giving the land to an ally over releasing a tag
+				factor = 0
+				OR = {
+					AND = {
+						has_event_target = madurai
+						OR = {
+							is_ally_with = event_target:madurai
+							event_target:madurai = { is_subject_of = ROOT }
+						}
+					}
+				}
+			}
 		}
 	
 		set_temp_variable = { tag_to_release = SRL }
@@ -19661,7 +21779,14 @@ country_event = { #Fate of Ceylon
 			}
 			modifier = {
 				factor = 0.1
-				event_target:madurai = { is_subject = yes }
+				event_target:madurai = { is_subject = yes NOT = { is_subject_of = ROOT } }
+			}
+			modifier = { #  prefer giving the land to an ally (or own subject)
+				factor = 100
+				OR = {
+					is_ally_with = event_target:madurai
+					event_target:madurai = { is_subject_of = ROOT }
+				}
 			}
 		}
 		set_temp_variable = { tag_to_release = event_target:madurai }

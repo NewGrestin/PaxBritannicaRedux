@@ -527,7 +527,25 @@ annexations_give_italy_to_target = {
 	#	country_event = annexation_events.200
 	#}
 }
+annexations_create_greece_event_target = {
+	if = {
+		limit = { GRE = { ROOT_can_grant_land = yes } }
+		GRE = {
+			save_event_target_as = greece
+			add_to_array = { ROOT.potential_grant_targets = THIS }
+		}
+	}
+}
 
+annexations_create_turkey_event_target = {
+	if = {
+		limit = { TUR = { ROOT_can_grant_land = yes } }
+		TUR = {
+			save_event_target_as = turkey
+			add_to_array = { ROOT.potential_grant_targets = THIS }
+		}
+	}
+}
 annexations_create_tripartite_extraction_event_target = {
 	if = {
 		limit = { UAE = { ROOT_can_grant_land = yes } }
@@ -691,9 +709,22 @@ annexations_create_india_event_targets = {
 	}
 }
 annexations_release_MGE_germany = { 
+	every_state = {
+		limit = { is_germany = yes }
+		if = {
+			limit = { is_owned_by = ROOT }
+			remove_claim_and_add_core_of_target = yes
+		}
+		else = {
+			add_claim_of_target = yes
+		}
+	}
 	every_owned_state = {
-		limit = { 
-			is_rhineland = yes
+		limit = {
+			OR = { 
+				is_rhineland = yes
+				state = 8 
+			} 	
 		}
 		retain_state = yes
 	}
@@ -713,16 +744,16 @@ annexations_release_MGE_germany = {
 				is_germany = yes
 				is_valid_annexation_state = yes
 			}
-			transfer_state_and_notify = yes
+			var:tag_to_release = {
+				transfer_state_and_notify = yes
+			}
 		}
 	}
 	else = { 
 		generate_new_german_puppet = yes
 		every_state = {
 			limit = {
-				OR = { 
-					is_germany = yes
-				}
+				is_germany = yes
 			}
 			add_core_of = var:tag_to_release
 		}
@@ -730,7 +761,7 @@ annexations_release_MGE_germany = {
 			limit = {
 				is_germany_or_splinter_tag = yes
 				is_german_unifier_tag = no
-				NOT = { original_tag = RHN }
+				NOT = { original_tag = RHH }
 				is_ai = yes
 			}
 			annex_splinter_tag = yes
@@ -746,7 +777,8 @@ generate_new_german_puppet = {
 		}
 		set_temp_variable = { tag_to_release = MGE }
 		hidden_effect = {
-			#GER = { var:tag_to_release = { copy_laws_of_PREV = yes } }
+			MGE = { var:tag_to_release = { #copy_laws_of_PREV = yes 
+			} }
 		}
 		every_state = {
 			limit = { is_germany = yes }
@@ -786,23 +818,24 @@ generate_new_german_puppet = {
 		}
 	}
 	else = {
-		set_temp_variable = { target = MGE }
 		create_dynamic_country = {
 			original_tag = MGE
 			set_temp_variable = { tag_to_release = THIS }
 			hidden_effect = {
-				#GER = { var:tag_to_release = { copy_laws_of_PREV = yes } }
+				var:tag_to_release = { 
+					set_cosmetic_tag = MGE_Regional
+				} 
 			}
 			ROOT = {
 				every_owned_state = {
-					limit = { is_core_of = MGE }
-					transfer_state_without_overriding_occupation = yes
+					limit = { is_germany = yes }
+					var:tag_to_release = {
+						transfer_state_without_overriding_occupation = yes
+					}
 				}
 			}
-			hidden_effect = {
-				set_cosmetic_tag = MGE_Regional
-			}
 		}
+		release_targeted_tag = yes
 		puppet_released_tag = yes
 		ROOT = { 
 			set_autonomy = {
@@ -815,16 +848,29 @@ generate_new_german_puppet = {
 
 annexations_reset_german_tags = {
 	if = {
-		limit = { NOT = { country_exists = RHN } }
+		limit = { NOT = { country_exists = HES } }
+		every_state = {
+			if = {
+				limit = { is_hesse = no }
+				remove_core_of = HES
+			}
+			else = {
+				add_core_of = HES
+			}
+			remove_claim_by = HES
+		}
+	}
+	if = {
+		limit = { NOT = { country_exists = RHH } }
 		every_state = {
 			if = {
 				limit = { is_rhineland = no }
-				remove_core_of = RHN
+				remove_core_of = RHH
 			}
 			else = {
-				add_core_of = RHN
+				add_core_of = RHH
 			}
-			remove_claim_by = RHN
+			remove_claim_by = RHH
 		}
 	}
 	if = {
@@ -867,16 +913,16 @@ annexations_reset_german_tags = {
 		}
 	}
 	if = {
-		limit = { NOT = { country_exists = DDR } }
+		limit = { NOT = { country_exists = BRN } }
 		every_state = {
 			if = {
 				limit = { is_brandenburg = no }
-				remove_core_of = DDR
+				remove_core_of = BRN
 			}
 			else = {
-				add_core_of = DDR
+				add_core_of = BRN
 			}
-			remove_claim_by = DDR
+			remove_claim_by = BRN
 		}
 	}
 	if = {
@@ -892,6 +938,32 @@ annexations_reset_german_tags = {
 			remove_claim_by = WRT
 		}
 	}
+	if = {
+		limit = { NOT = { country_exists = AUS } }
+		every_state = {
+			if = {
+				limit = { is_austria = no }
+				remove_core_of = AUS
+			}
+			else = {
+				add_core_of = AUS
+			}
+			remove_claim_by = AUS
+		}
+	}
+	if = {
+		limit = { NOT = { country_exists = MGE } }
+		every_state = {
+			if = {
+				limit = { is_germany = no }
+				remove_core_of = MGE
+			}
+			else = {
+				add_core_of = MGE
+			}
+			remove_claim_by = MGE
+		}
+	}
 }
 
 annexations_release_united_central_america = {
@@ -904,8 +976,9 @@ annexations_release_united_central_america = {
 	1050 = { retain_state = yes } #Providencia
 	1214 = { retain_state = yes } #Tologolpa
 	1212 = { retain_state = yes } #Peten
+	NIC = { set_country_flag = CEN_formed }
 
-	set_temp_variable = { tag_to_release = CRS }
+	set_temp_variable = { tag_to_release = CEN }
 	every_state = {
 		limit = {
 			OR = {
@@ -944,15 +1017,15 @@ annexations_release_united_central_america = {
 	}
 	if = {
 		limit = { ROOT = { has_monarchist_government = yes } }
-		CRS = {
-			set_cosmetic_tag = CRS_Occupied_Monarchy
+		CEN = {
+			set_cosmetic_tag = CEN_Occupied_Monarchy
 		}
 	}
 
 	if = {
 		limit = { ROOT = { has_republican_government = yes } }
-		CRS = {
-			set_cosmetic_tag = CRS_Occupied_Republic
+		CEN = {
+			set_cosmetic_tag = CEN_Occupied_Republic
 		}
 	}
 }
@@ -1050,8 +1123,8 @@ annexations_reset_central_american_tags = {
 		}
 	}
 	if = {
-		limit = { NOT = { country_exists = CRS } }
-		CRS = {
+		limit = { NOT = { country_exists = CEN } }
+		CEN = {
 			clear_cores_of_tag_if_possible = yes
 		}
 	}
@@ -1078,18 +1151,18 @@ annexations_release_BAF_colony = {
 }
 
 generate_new_west_african_puppet = { 
-	set_temp_variable = { target = WAF }
+	set_temp_variable = { target = CRN }
 	create_dynamic_country = {
-		original_tag = WAF
+		original_tag = CRN
 		set_temp_variable = { tag_to_release = THIS }
 		ROOT = {
 			every_owned_state = {
-				limit = { is_core_of = WAF }
+				limit = { is_core_of = CRN }
 				transfer_state_without_overriding_occupation = yes
 			}
 		}
 		hidden_effect = {
-			set_cosmetic_tag = WAF_Regional
+			set_cosmetic_tag = CRN_Regional
 		}
 	}
 	release_targeted_tag = yes
@@ -1383,6 +1456,7 @@ annexations_give_india_to_target = {
 }
 
 annexations_reset_yugoslavian_cores_claims = {
+	
 	if = {
 		limit = { NOT = { country_exists = CRO } }
 		every_state = {

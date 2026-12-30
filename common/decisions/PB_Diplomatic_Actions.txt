@@ -54,7 +54,76 @@ PB_Diplomacy_Decisions = {
 			country_event = PB_DA_generic.4
 		}
 	}
-	# ABANDON ALL HOPE, ALL YE WHO ENTER 
+	#ABANDON ALL HOPE, ALL YE WHO ENTER 
+	#ASIA
+
+	Asia_join_Japan = {
+		icon = generic_nationalism
+
+		available = {
+			OR = {
+				has_war = no
+				all_enemy_country = { has_war_with = JAP }
+			}
+			NOT = { has_country_flag = PB_Asked_for_faction_membership }
+		}
+
+		visible = {
+			capital_scope = {
+				is_in_east_asia = yes
+			}
+			has_global_flag = second_great_war_started
+			is_in_faction = no
+			is_subject = no
+			FROM = {
+				is_faction_leader = yes
+				NOT = { has_war_with = ROOT }
+			}
+			OR = { 
+				has_government = jc
+				has_idea = PB_revolutionary_republic
+				has_idea = PB_workers_republic
+				has_country_flag = Tag_in_Japanese_Sphere
+			}
+			NOT = { 
+				tag = CCO
+			}
+		}
+
+		target_root_trigger = {
+			is_in_faction = no
+		}
+
+		targets = { JAP }
+
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				add = 5
+				
+			}
+		}
+
+		target_trigger = {
+			FROM = {
+				is_faction_leader = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+
+		fire_only_once = yes
+
+		cost = 0
+
+		complete_effect = {
+			set_country_flag = { flag = PB_Asked_for_faction_membership days = 6 value = 1 }
+			FROM = { 
+				country_event = { id = PB_DA_generic.1 days = 1}
+				custom_effect_tooltip = if_they_accept_tt
+				effect_tooltip = { faction_leader = { add_to_faction = ROOT } }
+			}
+		}
+	}
 
 	#CHINA
 
@@ -115,10 +184,13 @@ PB_Diplomacy_Decisions = {
 			base = 100
 			modifier = {
 				factor = 0
-				FROM = { 
-					OR = { 
-						is_subject = yes
-						is_in_faction = yes
+				OR = { 
+					ROOT = { has_war = yes }
+					FROM = { 
+						OR = { 
+							is_subject = yes
+							is_in_faction = yes
+						}
 					}
 				}
 			}
@@ -846,45 +918,6 @@ PB_Diplomacy_Decisions = {
 		}
 	}
 
-	PB_Invite_Denmark = {
-
-		icon = generic_form_nation
-		
-		cost = 0
-
-		ai_will_do = {
-			factor = 100
-		}
-		allowed = { original_tag = ENG }
-		available = {
-			ENG = {
-				has_war_with = FRA
-			}
-			DEN = {
-				exists = yes
-				is_subject = no 
-				has_war_with = FRA
-				NOT = {
-					is_in_faction_with = ENG
-					has_war_with = ENG
-				}
-			}
-		}
-
-		targets = { DEN }
-
-		fire_only_once = yes
-
-		remove_effect = {
-			DEN = {
-				country_event = {
-					id = britain.59
-					days = 3
-				}
-			}
-		}
-	}
-
 	PB_Invite_Sweden = {
 
 		icon = generic_form_nation
@@ -897,13 +930,15 @@ PB_Diplomacy_Decisions = {
 		allowed = { original_tag = ENG }
 		available = {
 			ENG = {
-				has_war_with = FRA
+				has_war_with = RUS
 			}
 			SWE = {
 				exists = yes
 				is_subject = no 
-				has_war_with = FRA
 				NOT = {
+					has_government = ni
+					has_government = jc
+					has_government = rc
 					is_in_faction_with = ENG
 					has_war_with = ENG
 				}
@@ -933,39 +968,6 @@ PB_Diplomacy_Decisions = {
 						id = britain.59
 						days = 3
 					}
-				}
-			}
-		}
-	}
-
-	PB_Invite_Ottomans = {
-
-		icon = generic_form_nation
-		
-		cost = 0
-
-		ai_will_do = {
-			factor = 100
-		}
-		allowed = { original_tag = ENG }
-		available = {
-			ENG = {
-				has_war_with = FRA
-			}
-			TUR = {
-				exists = yes
-				is_subject = no 
-				has_war_with = RUS
-			}
-		}
-		targets = { TUR }
-		fire_only_once = yes
-
-		remove_effect = {
-			TUR = {
-				country_event = {
-					id = britain.59
-					days = 3
 				}
 			}
 		}
@@ -1012,6 +1014,43 @@ PB_Diplomacy_Decisions = {
 			}
 		}
 	}
+
+	PB_Invite_Bulgaria = {
+
+		icon = generic_form_nation
+		
+		cost = 0
+
+		ai_will_do = {
+			factor = 4000
+		}
+		allowed = { original_tag = ENG }
+		available = {
+			ENG = {
+				has_war_with = RUS
+			}
+			BUL = {
+				exists = yes
+				is_subject = no
+				NOT = {
+					is_in_faction_with = ENG
+					has_country_flag = Tag_in_Russian_Sphere
+				}
+				has_global_flag = gbw_concluded
+			}
+		}
+		targets = { BUL }
+		fire_only_once = yes
+
+		remove_effect = {
+			BUL = {
+				country_event = {
+					id = britain.59
+					days = 1
+				}
+			}
+		}
+	}
 	###############
 	# IBERIA #
 	###############
@@ -1043,7 +1082,7 @@ PB_Diplomacy_Decisions = {
 			can_declare_war_on = FROM
 			is_subject = no
 		}
-		targets = { SPR }
+		targets = { SPR FRA }
 		cost = 0
 		days_remove = 25
 		fire_only_once = yes
@@ -1059,6 +1098,10 @@ PB_Diplomacy_Decisions = {
 		remove_effect = {
 			declare_war_on = {
 				target = SPR
+				type = annex_everything
+			}
+			declare_war_on = {
+				target = FRA #added to prevent french divisions not being involved into the war early on
 				type = annex_everything
 			}
 		}
@@ -1128,7 +1171,7 @@ PB_Diplomacy_Decisions = {
 				}
 				all_enemy_country = { has_war_with = FRA }
 			}
-			NOT = { has_country_flag = PB_Faction_Cuck }
+			NOT = { has_country_flag = PB_Asked_for_faction_membership }
 		}
 
 		visible = {
@@ -1158,7 +1201,7 @@ PB_Diplomacy_Decisions = {
 		cost = 0
 
 		complete_effect = {
-			set_country_flag = { flag = PB_Faction_Cuck days = 6 value = 1 }
+			set_country_flag = { flag = PB_Asked_for_faction_membership days = 6 value = 1 }
 			FROM = { 
 				country_event = { id = PB_DA_generic.1 days = 1}
 				custom_effect_tooltip = if_they_accept_tt
@@ -1178,70 +1221,142 @@ PB_Diplomacy_Decisions = {
 	###############
 	# Germany #
 	###############
-	GER_demand_schleswig = {
+	GER_invite_to_hamburg_league = {
 		icon = influence_cold_war
 		allowed = { original_tag = GER }
-
+		target_root_trigger = {
+			has_government = ss
+			has_completed_focus = GER_europe_alliance_network
+		}
+		target_trigger = {
+			FROM = { has_war = no }
+			NOT = { has_idea = Hamburg_Membership }
+		}
 		available = {
-			OR = {
-				is_in_faction = no
-				is_faction_leader = yes
-			}
-			NOT = { has_non_aggression_pact_with = FROM }
-			NOT = { has_guaranteed = FROM }
-			second_great_war_started = no	
+			FROM = { has_war = no }
+			second_great_war_started = no
 		}
-
-		cancel_trigger = {
-			OR = {
-				NOT = { can_declare_war_on = FROM }
-				is_subject = yes
-				is_in_faction_but_not_leader = yes
-				has_non_aggression_pact_with = FROM
-				has_guaranteed = FROM
-			}
-		}
-
-		target_trigger = { 
-			any_state = {
-				is_holstein = yes
-				is_owned_by = FROM
-			}
-		}
-
-		visible = {
-			can_declare_war_on = FROM
-			is_subject = no
-		}
-		targets = { SCH }
-		cost = 40
-		days_remove = 25
+		targets = {  }
+		on_map_mode = map_and_decisions_view
+		cost = 50
 		fire_only_once = yes
-		war_with_target_on_remove = yes
-
 		ai_will_do = {
-			factor = 100
+			base = 100
 		}
-
-		on_map_mode = map_and_decisions_view 
-
 		complete_effect = {
-			every_state = { 
-				limit = { is_holstein = yes }
-				add_claim_of_ROOT = yes
-			}
-		}
-		remove_effect = {
-		}
-
+			upgrade_hamburg_membership = yes
+	    } 
 		highlight_states = {
 			highlight_states_trigger = {
-				is_holstein = yes
+				is_owned_by = FROM
 			}
 			highlight_color_while_active = 3
 			highlight_color_before_active = 2
 		}
 	}
+
+	PB_Cause_Instability_Danish_Holstein = {
+
+		icon = generic_form_nation
+		allowed = { original_tag = GER }
+		available = {
+			SCH = {
+				has_war = no
+			}
+			second_great_war_started = no
+		}
+
+		visible = {
+			has_completed_focus = GER_black_diplomacy
+		}
+
+		cost = 40
+
+		ai_will_do = {
+			factor = 100
+		}
+
+		#highlight_state_targets = { state = 42 }
+
+		on_map_mode = map_and_decisions_view 
+
+		modifier = {
+			political_power_gain = -0.1
+		}
+        #
+		days_remove = 20
+		#
+		fire_only_once = yes
+
+		complete_effect = {
+	    } 
+
+		remove_effect = {
+			SCH = {
+                country_event = { id = germany.130 days = 1 } 
+		    }
+			DEN = {
+                country_event = { id = germany.130 days = 1 } 
+		    }
+			custom_effect_tooltip =  PB_GER_holstein_instability
+	    } 
+	}
+
+	PB_Suspiscios_Support_German_Danish = {
+
+		icon = generic_guns_and_bullets
+		allowed = { original_tag = GER }
+		available = {
+		   second_great_war_started = no
+			SCH = {
+				has_idea = PB_GER_Kiel_German_Unrest
+			}
+		}
+
+		visible = {
+			has_completed_focus = GER_black_diplomacy
+		}
+
+		cost = 25
+
+		ai_will_do = {
+			factor = 100
+		}
+
+		#highlight_state_targets = { state = 42 }
+
+		on_map_mode = map_and_decisions_view 
+
+		modifier = {
+			political_power_gain = -0.01
+		}
+        #
+		days_remove = 20
+		#
+		fire_only_once = yes
+
+		complete_effect = {
+			add_political_power = -10
+	    } 
+
+		remove_effect = {
+			hidden_effect = {
+			SCH = {
+                country_event = { id = germany.131 days = 5 } 
+		    }
+			DEN = {
+                country_event = { id = germany.131 days = 5 } 
+		    }
+			custom_effect_tooltip =  PB_GER_holstein_instability
+		    }
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_0
+				amount = -250
+			}
+			add_political_power = -25
+	    } 
+	}
+
 	GER_attack_Hungary = {
 		icon = generic_tank
 		allowed = { original_tag = GER }
@@ -1253,9 +1368,6 @@ PB_Diplomacy_Decisions = {
 			}
 			NOT = { has_non_aggression_pact_with = FROM }
 			NOT = { has_guaranteed = FROM }
-			gbw_concluded = yes
-			second_great_war_started = no	
-			gbw_danubian_victory = yes
 		}
 
 		cancel_trigger = {
@@ -1274,6 +1386,9 @@ PB_Diplomacy_Decisions = {
 			FROM = { 
 				has_government = jc
 			}
+			gbw_concluded = yes
+			second_great_war_started = no	
+			gbw_danubian_victory = yes
 		}
 		targets = { HUN }
 		cost = 40
@@ -1329,9 +1444,6 @@ PB_Diplomacy_Decisions = {
 				is_in_faction = no
 				is_faction_leader = yes
 			}
-			gbw_concluded = yes
-			second_great_war_started = no	
-			gbw_danubian_victory = no
 		}
 
 		cancel_trigger = {
@@ -1343,6 +1455,9 @@ PB_Diplomacy_Decisions = {
 		visible = {
 			can_declare_war_on = FROM
 			is_subject = no
+			gbw_concluded = yes
+			second_great_war_started = no	
+			gbw_danubian_victory = no
 			NOT = { 
 				FROM = { 
 					has_government = jc
@@ -1403,7 +1518,7 @@ PB_Diplomacy_Decisions = {
 			}
 		}
 
-		targets = { WLA }
+		targets = { WAL }
 		cost = 20
 		days_remove = 25
 		fire_only_once = yes
@@ -1416,7 +1531,7 @@ PB_Diplomacy_Decisions = {
 		on_map_mode = map_and_decisions_view 
 
 		remove_effect = {
-			WLA = { 
+			WAL = { 
 				give_military_access = GER
 			}
 		}
@@ -1429,5 +1544,186 @@ PB_Diplomacy_Decisions = {
 			highlight_color_before_active = 2
 		}
 	}
+	AME_peace_with_fra = {
+		
+		icon = GFX_decision_eng_trade_unions_support
+		
+		cost = 100
+
+		ai_will_do = {
+			factor = 1000
+		}
+		allowed = { original_tag = AME }
+		available = { always = yes }
+		visible = {
+			second_great_war_started = yes
+			ROOT = {
+				has_war_with = FRA
+				is_in_faction_with = ENG
+			}
+			ENG = { has_capitulated = yes }
+		}
+
+		targets = { FRA }
+
+		days_remove = 10
+
+		fire_only_once = yes
+
+		remove_effect = {
+			country_event = imperial_powers.1 
+		}
+	}
+	AME_armistice_of_montpelier = {
+		icon = GFX_decision_generic_civil_support
+		
+		selectable_mission = no
+		allowed = { always = no } #manually activated
+		available = { 
+			hidden_trigger = { 
+				always = no
+			}
+		}
+		
+		is_good = no
+		fire_only_once = yes
+		days_mission_timeout = 10
+		visible = { 
+			OR = {
+				tag = AME
+				is_in_faction_with = AME
+				tag = FRA 
+				is_in_faction_with = GER
+			}
+		}
+		timeout_effect = {
+			AME_peace_FRA = yes
+		}
+
+		ai_will_do = { factor = 0 } 
+	}
+
+	MLT_TUR_peace_effect = {
+		icon = ger_military_buildup
+
+		allowed = {
+			always = no
+		}
+
+		days_mission_timeout = 350
+
+		available = {
+			all_state = {
+				OR = {
+					NOT = {
+						AND = {
+							is_tripolitania = yes
+							OR = {
+								owner = { tag = MLT }
+								owner = { tag = TUR }
+							}
+						}
+					}
+					controller = { tag = MLT }
+				}
+			}
+		}
+
+		complete_effect = {
+			if = {
+				limit = {
+					all_state = {
+						OR = {
+							NOT = {
+								AND = {
+									is_tripolitania = yes
+									OR = {
+										owner = { tag = MLT }
+										owner = { tag = TUR }
+									}
+								}
+							}
+							controller = { tag = MLT }
+						}
+					}
+				}
+				every_state = {
+					limit = {
+						is_tripolitania = yes
+						OR = {
+							owner = { tag = MLT }
+							owner = { tag = TUR }
+						}
+					}
+					set_state_owner_to = MLT
+				}
+			}
+			else_if = {
+				limit = {
+					all_state = {
+						OR = {
+							NOT = {
+								AND = {
+									is_tripolitania = yes
+									OR = {
+										owner = { tag = MLT }
+										owner = { tag = TUR }
+									}
+								}
+							}
+							controller = { tag = TUR }
+						}
+					}
+				}
+				every_state = {
+					limit = {
+						is_tripolitania = yes
+						OR = {
+							owner = { tag = MLT }
+							owner = { tag = TUR }
+						}
+					}
+					set_state_owner_to = TUR
+				}
+			}
+			clr_global_flag = MLT_TUR_tripolitania_war
+
+			TUR = {
+				MLT = {
+					white_peace_with_PREV = yes
+				}
+			}
+		}
+
+		timeout_effect = {
+			clr_global_flag = MLT_TUR_tripolitania_war
+
+			TUR = {
+				MLT = {
+					white_peace_with_PREV = yes
+				}
+			}
+		}
+	}
+	MLT_TUR_peace_effect_TUR_view = {
+		icon = ger_military_buildup
+
+		allowed = {
+			tag = TUR
+		}
+		available = {
+			hidden_trigger = { 
+				always = no
+			}
+		}
+
+		days_mission_timeout = 350
+
+		timeout_effect = {
+			# display only, the original mission handles the transfer and peace
+		}
+
+	}
 }
+
 	

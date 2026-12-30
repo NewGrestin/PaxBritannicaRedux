@@ -26,7 +26,7 @@ country_event = {		#George V Dies
 			base = 100
 		}
 
-		WAF = {
+		CRN = {
 			remove_ideas = CoF_Prince_George
 			add_ideas = CoF_Prince_Albert_Victor
 		}
@@ -48,10 +48,6 @@ country_event = {		#George V Dies
 			#IRE = { # not necassary anymore - on hold until IRELAND content
 			#	country_event = { id = ireland.7 days = 1 }
 			#}
-
-			HUN = {
-				country_event = { id = balkwar.1 days = 547 }
-			}
 
 			AME = {
 				country_event = { id = Unicom_Foreign_Policy.17 }
@@ -184,8 +180,8 @@ country_event = {		#The Tory-Whig Coalition Collapses
 
 		add_political_power = -50
 
-		remove_from_right_coalition_lb = yes
-		remove_from_right_coalition_rc = yes
+		remove_from_leading_coalition_lb = yes
+		remove_from_leading_coalition_rc = yes
 
 		PB_ENG_Decrease_Lib_Support = yes
 
@@ -623,7 +619,7 @@ country_event = {		#General Election Chain - Tory Victory
 		    popularity = 0.05
 		}
 
-		PB_clear_all_ministers = yes
+		
 
 		set_country_flag = ENG_General_Election_Completed
 		clr_country_flag = ENG_Election_Tories_Popularity
@@ -648,7 +644,7 @@ country_event = {		#General Election Chain - Tory Victory
 				set_variable = { var = ENG_HardWUP_Support value = 0 }
 				set_variable = { var = ENG_NPP_Support value = 50 }		
 
-				remove_from_right_coalition_rc = yes	
+				remove_from_leading_coalition_rc = yes	
 			}
 
 			ENG = {
@@ -691,7 +687,7 @@ country_event = {		#General Election Chain - WUP Victory
 		    popularity = 0.15
 		}
 
-		PB_clear_all_ministers = yes
+		
 
 		activate_advisor = ENG_clement_attlee_hog
 		activate_advisor = ENG_george_barnes_fam
@@ -757,7 +753,7 @@ country_event = {		#General Election Chain - NPP Victory
 		    popularity = 0.15
 		}
 
-		PB_clear_all_ministers = yes
+		
 		activate_advisor = ENG_rotha_orman_hog
 		activate_advisor = ENG_frank_tiarks_ecm
 		activate_advisor = ENG_jeffrey_hamm_fam
@@ -1155,7 +1151,7 @@ country_event = {		#The National Recovery Act Fails - Military Coup
 
 		set_country_flag = ENG_FIX_THE_SLUMP
 
-		PB_clear_all_ministers = yes
+		
 
 		activate_advisor = ENG_jfc_fuller_hog
 		activate_advisor = ENG_william_allen_ecm
@@ -1164,8 +1160,8 @@ country_event = {		#The National Recovery Act Fails - Military Coup
 
 		set_country_flag = ENG_Parliament_Suspended
 
-		remove_from_farleft_coalition_ss = yes
-		remove_from_farleft_coalition_jc = yes
+		remove_from_left_coalition_ss = yes
+		remove_from_left_coalition_jc = yes
 		ban_party_ss = yes
 		ban_party_jc = yes
 
@@ -1992,29 +1988,11 @@ country_event = {		#Establishing New Dominions - West Indies
 
 		add_political_power = -10
 
-		WIS = {
-			transfer_state = 689
-			add_state_core = 689
-
-			transfer_state = 693
-			add_state_core = 693
-
-			transfer_state = 308
-			add_state_core = 308
-
-			transfer_state = 694
-			add_state_core = 694
-
-			transfer_state = 692
-			add_state_core = 692
-
-			transfer_state = 691
-			add_state_core = 691
-
-			transfer_state = 687
-			add_state_core = 687
-
-			inherit_technology = ENG
+		every_owned_state = { 
+			limit = { 
+				is_westindies = yes
+			}
+			transfer_state_to = WIS
 		}
 
 		ENG = {
@@ -2384,11 +2362,22 @@ country_event = {		#Britain - Generic Invite to Faction
 				ROOT = {
 					OR = {
 						original_tag = POR
-						original_tag = DEN
 						original_tag = SWE
-						original_tag = SIA
-						original_tag = TUR
-						original_tag = PRS
+						AND = {
+							original_tag = PRS
+							NOT = {
+								has_government = ni
+							}
+						}
+						AND = {
+							original_tag = BUL
+							NOT = {
+								OR = {
+									is_puppet = yes
+									has_country_flag = Tag_in_Russian_Sphere
+								}
+							}
+						}
 					}
 				}
 			}
@@ -3395,19 +3384,15 @@ country_event = {		#Britain - National Security Act Passed
 			popularity = -1.0
 		}
 
-		add_popularity = {
-			ideology = ni
-			popularity = -1.0
-		}
-
 		add_political_power = 150
 
 		custom_effect_tooltip = ENG_NPP_Victorious_tooltip
 
 		add_ideas = ENG_National_Security_Act
 
-		add_to_farright_coalition_ni = yes
-
+		add_to_leading_coalition_ni = yes
+		add_to_leading_coalition_rc = yes
+		
 		PB_ENG_Increase_Haig_Tory_Support = yes
 		PB_ENG_Increase_Lib_Support = yes
 		PB_ENG_Increase_NPP_Support = yes
@@ -3714,6 +3699,7 @@ country_event = {		#Britain - Ireland Intervention Peace Follow Up
 
 		ULS = {
 			load_oob = "ULS_British_Support"
+			add_ideas = IRE_Irish_War
 		}
 
 		ICA = {
@@ -4305,7 +4291,7 @@ country_event = {		#Britain - Proposal for the League of Nations
 			}
 			country_event = { id = britain.1018 days = 1 }
 		}
-
+		
 		if = {
 			limit = {
 				JAP = {
@@ -4416,6 +4402,7 @@ country_event = {		#Britain - Proposal for the League of Nations - Formal Foundi
 		set_global_flag = PB_league_of_nations_formed
 
 		hidden_effect = {
+			country_event = { id = lon.1 days = 3 }
 			news_event = { id = PBNews.25 }
 
 			country_event = { id = britain.1021 days = 30 }
@@ -5187,7 +5174,7 @@ country_event = {		#1937 Election
 		    popularity = 0.05
 		}
 
-		PB_clear_all_ministers = yes
+		
 
 		set_country_flag = PB_ENG_1937_Elections_Completed
 
@@ -5291,7 +5278,7 @@ country_event = {		#1937 Election
 		    popularity = 0.15
 		}
 
-		PB_clear_all_ministers = yes
+		
 
 		set_country_flag = PB_ENG_1937_Elections_Completed
 
@@ -5390,7 +5377,7 @@ country_event = {		#1937 Election
 		    popularity = 0.15
 		}
 
-		PB_clear_all_ministers = yes
+		
 
 		set_country_flag = PB_ENG_1937_Elections_Completed
 
@@ -5482,7 +5469,7 @@ country_event = {		#Pollitt's Gamer Moment
 
 		add_ideas = PB_military_government
 
-		PB_clear_all_ministers = yes
+		
 
 		activate_advisor = ENG_jfc_fuller_hog
 		activate_advisor = ENG_william_allen_ecm
@@ -5491,8 +5478,8 @@ country_event = {		#Pollitt's Gamer Moment
 
 		set_country_flag = ENG_Parliament_Suspended
 
-		remove_from_farleft_coalition_ss = yes
-		remove_from_farleft_coalition_jc = yes
+		remove_from_left_coalition_ss = yes
+		remove_from_left_coalition_jc = yes
 		ban_party_ss = yes
 		ban_party_jc = yes
 
@@ -6475,7 +6462,7 @@ country_event = {		#Britain Imperial Reform - Commonwealth of Great Britain
 
 			end_puppet = AME
 			end_puppet = QUE
-			end_puppet = CNG
+			end_puppet = AST
 			
 		}
 
@@ -6534,11 +6521,11 @@ country_event = {		#Pound Sterling Zone - UC Agrees
 		name = britain.4009.a
 
 		add_power_balance_value = {
-			id = EMG_AME_power_balance
+			id = ENG_AME_power_balance
 			value = 0.05
 		}
 
-		PB_ENG_Decrease_Imperial_Tension_Small = yes
+		decrease_imperial_tension_5 = yes
 
 		add_political_power = 25
 	}
@@ -6557,7 +6544,7 @@ country_event = {		#Pound Sterling Zone - UC Refuses
 	option = { #Not Applicable
 		name = britain.4010.a
 
-		PB_ENG_Increase_Imperial_Tension_Small = yes
+		increase_imperial_tension_5 = yes
 
 		add_political_power = -20
 	}
@@ -6905,16 +6892,16 @@ country_event = {		#Britain Africa Policy Conference Begins - Big Six Presentati
 	}
 }
 
-country_event = {		#Britain Africa Devolution Event - Conservative
+country_event = { #Britain Africa Devolution Event - Conservative
 	id = britain.4021
 	title = britain.4021.t
 	desc = britain.4021.d
 	picture = GFX_report_PB_Nicaragua_Canal
 
 	is_triggered_only = yes
-
 	fire_only_once = yes
-	option = { #Not applicable
+
+	option = { # Not applicable
 		name = britain.4021.a
 
 		ai_chance = {
@@ -6923,305 +6910,192 @@ country_event = {		#Britain Africa Devolution Event - Conservative
 
 		set_global_flag = PB_BAF_CON
 
-		BAF = {
-			set_variable = { ImpManagement_BAF = 0 }
-			every_owned_state = {
-				limit = {
-					is_controlled_by = BAF
-					OR = {
-						region = 410
-						region = 326
-						state = 776
-					}
-				}
-				add_core_of = NIG
-				transfer_state_to = NIG
-			}
-			every_owned_state = {
-				limit = {
-					is_controlled_by = BAF
-					OR = {
-						region = 327
-						region = 226
-						region = 140
-						state = 1495
-						state = 926
-						state = 272
-						state = 808
-					}
-				}
-				add_core_of = ASH
-				transfer_state_to = ASH
-			}
-		}
+		BAF = { set_variable = { imperial_alignment_var = 0 } }
 
-		NIG = {
-			load_oob = "NIG_spawn"
-
-			set_cosmetic_tag = NIG_Dominion_State
-		}
-
-		ASH = {
-			load_oob = "ASH_spawn"
-
-			set_cosmetic_tag = ASH_Dominion_State
-
-			set_capital = {state = 700}
-		}
-
+		# Nigeria 
 		if = {
 			limit = {
+				NIG = { exists = no }
 				BAF = {
-					owns_state = 807
-				}
-			}
-			WAF = {
-				transfer_state = 807
-				add_state_core = 807
-			}
-		}
-
-		if = {
-			limit = {
-				AND = {
-					FRG = {
-						exists = no
-					}
-					ALG = {
-						exists = no
-					}
-					NOT = {
-						FRA = {
-							any_owned_state = { region = 126 }
+					any_owned_state = {
+						OR = {
+							region = 410
+							region = 326
+							state = 776
 						}
 					}
 				}
 			}
+
 			BAF = {
 				every_owned_state = {
 					limit = {
 						is_controlled_by = BAF
 						OR = {
-							region = 126
-							region = 399
-							region = 398
-							region = 127
+							region = 410
+							region = 326
+							state = 776
 						}
 					}
-					add_core_of = ALG
-					transfer_state_to = ALG	
+					add_core_of = NIG
+					transfer_state_to = NIG
 				}
 			}
-			ALG = {
-				load_oob = "LBA_spawn"
-				load_oob = "ALG_spawn"
 
-				set_cosmetic_tag = ALG_Dominion_State
+			NIG = {
+				load_oob = "NIG_spawn"
+				set_cosmetic_tag = NIG_Dominion_State
+			}
+
+			ENG = {
+				set_autonomy = {
+					target = NIG
+					autonomous_state = autonomy_constituent_dominion
+					freedom_level = 0.50
+				}
+			}
+
+			NIG = {
+				create_country_leader = {
+					name = "Sir Shenton Thomas"
+					desc = "POLITICS_MOHAMMED_ZAHIR_SHAH_DESC"
+					picture = "Portrait_NIG_Shenton_Thomas.dds"
+					ideology = DS_VARIANT_06
+				}
+
+				set_politics = {
+					ruling_party = ds
+					elections_allowed = no
+				}
+
+				set_popularities = {
+					ni = 0
+					ds = 60
+					rc = 20
+					cn = 20
+					lb = 0
+					an = 0
+					ss = 0
+					jc = 0
+				}
 			}
 		}
 
-		BAF = {
-			set_cosmetic_tag = BAF_Mandate_Settlement
-
-			every_core_state = {
-				remove_core_of = PREV
-			}
-
-			add_state_core = 918
-			add_state_core = 919
-			add_state_core = 776
-			add_state_core = 515
-			add_state_core = 929
-			add_state_core = 926
-
-			set_capital = {state = 918}
-
-			remove_ideas = PB_Idea_BAF_Overextension
-			remove_ideas = PB_Idea_BAF_Paradise_of_the_Empire
-			remove_ideas = PB_Idea_BAF_Colonial_Garrison_Army
-		}
-
-		ENG = {
-			set_autonomy = {
-				target = NIG
-				autonomous_state = autonomy_constituent_dominion
-				freedom_level = 0.50
-			}
-
-			set_autonomy = {
-				target = ASH
-				autonomous_state = autonomy_constituent_dominion
-				freedom_level = 0.50
-			}
-
-			set_autonomy = {
-				target = ALG
-				autonomous_state = autonomy_constituent_dominion
-				freedom_level = 0.50
-			}
-		}
-
-		ASH = {
-			create_country_leader = {
-				name = "Herbert Stanley"
-				desc = "POLITICS_MOHAMMED_ZAHIR_SHAH_DESC"
-				picture = "Portrait_ASH_Herbert_Stanley.dds"
-				ideology = DS_VARIANT_01
-			}
-
-			set_politics = {
-				ruling_party = ds
-				elections_allowed = no
-			}
-
-			set_popularities = {
-				ni = 0
-				ds = 60
-				rc = 20
-				cn = 0
-				lb = 0
-				an = 20
-				ss = 0
-				jc = 0
-			}
-		}
-
-		ALG = {
-			create_country_leader = {
-				name = "Alexander Cambridge"
-				desc = "POLITICS_MOHAMMED_ZAHIR_SHAH_DESC"
-				picture = "Portrait_ALG_Alexander_Cambridge.dds"
-				ideology = DS_VARIANT_01
-			}
-
-			set_politics = {
-				ruling_party = ds
-				elections_allowed = no
-			}
-
-			set_popularities = {
-				ni = 20
-				ds = 50
-				rc = 10
-				cn = 10
-				lb = 10
-				an = 0
-				ss = 0
-				jc = 0
-			}
-		}
-
-		NIG = {
-			create_country_leader = {
-				name = "Sir Shenton Thomas"
-				desc = "POLITICS_MOHAMMED_ZAHIR_SHAH_DESC"
-				picture = "Portrait_NIG_Shenton_Thomas.dds"
-				ideology = DS_VARIANT_06
-			}
-
-			set_politics = {
-				ruling_party = ds
-				elections_allowed = no
-			}
-
-			set_popularities = {
-				ni = 0
-				ds = 60
-				rc = 20
-				cn = 20
-				lb = 0
-				an = 0
-				ss = 0
-				jc = 0
-			}
-		}
-	}
-}
-
-country_event = {		#Britain Africa Devolution Event - Reformist
-	id = britain.4022
-	title = britain.4022.t
-	desc = britain.4022.d
-	picture = GFX_report_PB_Nicaragua_Canal
-
-	is_triggered_only = yes
-
-	fire_only_once = yes
-
-	option = { #Not applicable
-		name = britain.4022.a
-
-		ai_chance = {
-			base = 90
-		}
-
-		set_global_flag = PB_BAF_REF
-
-		BAF = {
-			set_variable = { ImpManagement_BAF = 0 }
-			every_owned_state = {
-				limit = {
-					is_controlled_by = BAF
-					OR = {
-						region = 410
-						region = 326
-						state = 776
+		# Ashanti
+		if = {
+			limit = {
+				ASH = { exists = no }
+				BAF = {
+					any_owned_state = {
+						OR = {
+							region = 327
+							region = 226
+							region = 140
+							state = 1495
+							state = 926
+							state = 272
+							state = 808
+						}
 					}
 				}
-				add_core_of = NIG
-				transfer_state_to = NIG
 			}
-			every_owned_state = {
-				limit = {
-					is_controlled_by = BAF
-					OR = {
-						region = 327
-						region = 226
-						region = 140
-						state = 1495
-						state = 926
-						state = 272
-						state = 808
+
+			BAF = {
+				every_owned_state = {
+					limit = {
+						is_controlled_by = BAF
+						OR = {
+							region = 327
+							region = 226
+							region = 140
+							state = 1495
+							state = 926
+							state = 272
+							state = 808
+						}
 					}
+					add_core_of = ASH
+					transfer_state_to = ASH
 				}
-				add_core_of = ASH
-				transfer_state_to = ASH
+			}
+
+			ASH = {
+				load_oob = "ASH_spawn"
+				set_cosmetic_tag = ASH_Dominion_State
+				set_capital = { state = 700 }
+			}
+
+			ENG = {
+				set_autonomy = {
+					target = ASH
+					autonomous_state = autonomy_constituent_dominion
+					freedom_level = 0.50
+				}
+			}
+
+			ASH = {
+				create_country_leader = {
+					name = "Herbert Stanley"
+					desc = "POLITICS_MOHAMMED_ZAHIR_SHAH_DESC"
+					picture = "Portrait_ASH_Herbert_Stanley.dds"
+					ideology = DS_VARIANT_01
+				}
+
+				set_politics = {
+					ruling_party = ds
+					elections_allowed = no
+				}
+
+				set_popularities = {
+					ni = 0
+					ds = 60
+					rc = 20
+					cn = 0
+					lb = 0
+					an = 20
+					ss = 0
+					jc = 0
+				}
 			}
 		}
 
+		# --- Carnegie (CRN) --- single-state transfer, no region-ownership check needed
 		if = {
 			limit = {
 				BAF = {
 					owns_state = 807
 				}
 			}
-			WAF = {
+			CRN = {
 				transfer_state = 807
 				add_state_core = 807
 			}
 		}
 
-		NIG = {
-			set_cosmetic_tag = NIG_Commonwealth_State
-			load_oob = "NIG_spawn"
-		}
-
+		# Algeria
 		if = {
 			limit = {
 				AND = {
-					FRG = {
-						exists = no
-					}
-					ALG = {
-						exists = no
-					}
+					FRG = { exists = no }
+					ALG = { exists = no }
 					NOT = {
 						FRA = {
 							any_owned_state = { region = 126 }
 						}
 					}
+					BAF = {
+						any_owned_state = {
+							OR = {
+								region = 126
+								region = 399
+								region = 398
+								region = 127
+							}
+						}
+					}
 				}
 			}
+
 			BAF = {
 				every_owned_state = {
 					limit = {
@@ -7237,13 +7111,45 @@ country_event = {		#Britain Africa Devolution Event - Reformist
 					transfer_state_to = ALG
 				}
 			}
+
 			ALG = {
 				load_oob = "LBA_spawn"
 				load_oob = "ALG_spawn"
-			    set_cosmetic_tag = ALG_Condominium
-		    }
+				set_cosmetic_tag = ALG_Dominion_State
+			}
+
+			ALG = {
+				create_country_leader = {
+					name = "Alexander Cambridge"
+					desc = "POLITICS_MOHAMMED_ZAHIR_SHAH_DESC"
+					picture = "Portrait_ALG_Alexander_Cambridge.dds"
+					ideology = DS_VARIANT_01
+				}
+
+				set_politics = {
+					ruling_party = ds
+					elections_allowed = no
+				}
+
+				set_popularities = {
+					ni = 20
+					ds = 50
+					rc = 10
+					cn = 10
+					lb = 10
+					an = 0
+					ss = 0
+					jc = 0
+				}
+			}
+
+			set_autonomy = {
+				target = ALG
+				autonomous_state = autonomy_constituent_dominion
+				freedom_level = 0.50
+			}
 		}
-		
+
 		BAF = {
 			set_cosmetic_tag = BAF_Mandate_Settlement
 
@@ -7258,83 +7164,204 @@ country_event = {		#Britain Africa Devolution Event - Reformist
 			add_state_core = 929
 			add_state_core = 926
 
-			set_capital = {state = 918}
+			set_capital = { state = 918 }
 
 			remove_ideas = PB_Idea_BAF_Overextension
 			remove_ideas = PB_Idea_BAF_Paradise_of_the_Empire
 			remove_ideas = PB_Idea_BAF_Colonial_Garrison_Army
 		}
+	}
+}
 
-		ASH = {
-			set_cosmetic_tag = ASH_West_Africa_Commonwealth
+country_event = { #Britain Africa Devolution Event - Reformist
+	id = britain.4022
+	title = britain.4022.t
+	desc = britain.4022.d
+	picture = GFX_report_PB_Nicaragua_Canal
 
-			set_capital = {state = 700}
+	is_triggered_only = yes
+	fire_only_once = yes
 
-			load_oob = "ASH_spawn"
+	option = { # Not applicable
+		name = britain.4022.a
+
+		ai_chance = {
+			base = 90
+		}
+
+		set_global_flag = PB_BAF_REF
+
+		BAF = { set_variable = { imperial_alignment_var = 0 } }
+
+		# Nigeria
+		if = {
+			limit = {
+				NIG = { exists = no }
+				BAF = {
+					any_owned_state = {
+						OR = {
+							region = 410
+							region = 326
+							state = 776
+						}
+					}
+				}
+			}
+
+			BAF = {
+				every_owned_state = {
+					limit = {
+						is_controlled_by = BAF
+						OR = {
+							region = 410
+							region = 326
+							state = 776
+						}
+					}
+					add_core_of = NIG
+					transfer_state_to = NIG
+				}
+			}
+
+			NIG = {
+				set_cosmetic_tag = NIG_Commonwealth_State
+				load_oob = "NIG_spawn"
+			}
+
+			ENG = {
+				set_autonomy = {
+					target = NIG
+					autonomous_state = autonomy_constituent_dominion
+					freedom_level = 0.50
+				}
+			}
+
+			NIG = {
+				create_country_leader = {
+					name = "Sir Shenton Thomas"
+					desc = "POLITICS_MOHAMMED_ZAHIR_SHAH_DESC"
+					picture = "Portrait_NIG_Shenton_Thomas.dds"
+					ideology = DS_VARIANT_06
+				}
+
+				set_politics = {
+					ruling_party = ds
+					elections_allowed = no
+				}
+
+				set_popularities = {
+					ni = 0
+					ds = 60
+					rc = 20
+					cn = 20
+					lb = 0
+					an = 0
+					ss = 0
+					jc = 0
+				}
+			}
+		}
+
+		# Ashanti
+		if = {
+			limit = {
+				ASH = { exists = no }
+				BAF = {
+					any_owned_state = {
+						OR = {
+							region = 327
+							region = 226
+							region = 140
+							state = 1495
+							state = 926
+							state = 272
+							state = 808
+						}
+					}
+				}
+			}
+
+			BAF = {
+				every_owned_state = {
+					limit = {
+						is_controlled_by = BAF
+						OR = {
+							region = 327
+							region = 226
+							region = 140
+							state = 1495
+							state = 926
+							state = 272
+							state = 808
+						}
+					}
+					add_core_of = ASH
+					transfer_state_to = ASH
+				}
+			}
+
+			ASH = {
+				set_cosmetic_tag = ASH_West_Africa_Commonwealth
+				set_capital = { state = 700 }
+				load_oob = "ASH_spawn"
+			}
+
+			ENG = {
+				set_autonomy = {
+					target = ASH
+					autonomous_state = autonomy_constituent_commonwealth
+					freedom_level = 0.50
+				}
+			}
+
+			ASH = {
+				create_country_leader = {
+					name = "J. B. Danquah"
+					desc = "POLITICS_MOHAMMED_ZAHIR_SHAH_DESC"
+					picture = "Portrait_ASH_Danquah.dds"
+					ideology = DS_VARIANT_06
+				}
+
+				set_politics = {
+					ruling_party = ds
+					elections_allowed = no
+				}
+
+				set_popularities = {
+					ni = 0
+					ds = 59
+					rc = 0
+					cn = 8
+					lb = 8
+					an = 0
+					ss = 25
+					jc = 0
+				}
+			}
+		}
+
+		# Carnegie
+		if = {
+			limit = {
+				BAF = {
+					owns_state = 807
+				}
+			}
+			CRN = {
+				transfer_state = 807
+				add_state_core = 807
+			}
 		}
 
 		ENG = {
 			set_autonomy = {
-				target = NIG
-				autonomous_state = autonomy_constituent_dominion
-				freedom_level = 0.50
-			}
-
-			set_autonomy = {
-				target = ASH
-				autonomous_state = autonomy_constituent_commonwealth
-				freedom_level = 0.50
-			}
-
-			set_autonomy = {
-				target = WAF
+				target = CRN
 				autonomous_state = autonomy_constituent_commonwealth
 				freedom_level = 0.50
 			}
 		}
 
-		if = {
-			limit = {
-				ALG = {
-					exists = yes
-					has_cosmetic_tag = ALG_Condominium
-				}
-			}
-			ENG = {
-				set_autonomy = {
-				    target = ALG
-				    autonomous_state = autonomy_constituent_dominion
-				    freedom_level = 0.50
-			    }
-
-				ALG = {
-					create_country_leader = {
-						name = "Alexander Cambridge"
-						desc = "POLITICS_MOHAMMED_ZAHIR_SHAH_DESC"
-						picture = "Portrait_ALG_Alexander_Cambridge.dds"
-						ideology = DS_VARIANT_06
-					}
-
-					set_politics = {
-						ruling_party = ds
-						elections_allowed = no
-					}
-
-					set_popularities = {
-						ni = 20
-						ds = 50
-						rc = 10
-						cn = 10
-						lb = 10
-						an = 0
-						ss = 0
-						jc = 0
-					}
-				}
-			}
-		}
-
-		WAF = {
+		CRN = {
 			set_politics = {
 				ruling_party = lb
 				last_election = "1936.1.1"
@@ -7354,54 +7381,105 @@ country_event = {		#Britain Africa Devolution Event - Reformist
 			}
 		}
 
-		NIG = {
-			create_country_leader = {
-				name = "Sir Shenton Thomas"
-				desc = "POLITICS_MOHAMMED_ZAHIR_SHAH_DESC"
-				picture = "Portrait_NIG_Shenton_Thomas.dds"
-				ideology = DS_VARIANT_06
+		# Algeria
+		if = {
+			limit = {
+				AND = {
+					FRG = { exists = no }
+					ALG = { exists = no }
+					NOT = {
+						FRA = {
+							any_owned_state = { region = 126 }
+						}
+					}
+					BAF = {
+						any_owned_state = {
+							OR = {
+								region = 126
+								region = 399
+								region = 398
+								region = 127
+							}
+						}
+					}
+				}
 			}
 
-			set_politics = {
-				ruling_party = ds
-				elections_allowed = no
+			BAF = {
+				every_owned_state = {
+					limit = {
+						is_controlled_by = BAF
+						OR = {
+							region = 126
+							region = 399
+							region = 398
+							region = 127
+						}
+					}
+					add_core_of = ALG
+					transfer_state_to = ALG
+				}
 			}
 
-			set_popularities = {
-				ni = 0
-				ds = 60
-				rc = 20
-				cn = 20
-				lb = 0
-				an = 0
-				ss = 0
-				jc = 0
+			ALG = {
+				load_oob = "LBA_spawn"
+				load_oob = "ALG_spawn"
+				set_cosmetic_tag = ALG_Condominium
+			}
+
+			ENG = {
+				set_autonomy = {
+					target = ALG
+					autonomous_state = autonomy_constituent_dominion
+					freedom_level = 0.50
+				}
+			}
+
+			ALG = {
+				create_country_leader = {
+					name = "Alexander Cambridge"
+					desc = "POLITICS_MOHAMMED_ZAHIR_SHAH_DESC"
+					picture = "Portrait_ALG_Alexander_Cambridge.dds"
+					ideology = DS_VARIANT_06
+				}
+
+				set_politics = {
+					ruling_party = ds
+					elections_allowed = no
+				}
+
+				set_popularities = {
+					ni = 20
+					ds = 50
+					rc = 10
+					cn = 10
+					lb = 10
+					an = 0
+					ss = 0
+					jc = 0
+				}
 			}
 		}
 
-		ASH = {
-			create_country_leader = {
-				name = "J. B. Danquah"
-				desc = "POLITICS_MOHAMMED_ZAHIR_SHAH_DESC"
-				picture = "Portrait_ASH_Danquah.dds"
-				ideology = DS_VARIANT_06
+		BAF = {
+			set_cosmetic_tag = BAF_Mandate_Settlement
+
+			every_core_state = {
+				remove_core_of = PREV
 			}
 
-			set_politics = {
-				ruling_party = ds
-				elections_allowed = no
-			}
+			add_state_core = 918
+			add_state_core = 919
+			add_state_core = 776
+			add_state_core = 515
+			add_state_core = 929
+			add_state_core = 926
 
-			set_popularities = {
-				ni = 0
-				ds = 59
-				rc = 0
-				cn = 8
-				lb = 8
-				an = 0
-				ss = 25
-				jc = 0
-			}
+			set_capital = { state = 918 }
+
+			remove_ideas = PB_Idea_BAF_Overextension
+			remove_ideas = PB_Idea_BAF_Paradise_of_the_Empire
+			remove_ideas = PB_Idea_BAF_Colonial_Garrison_Army
 		}
 	}
 }
@@ -7549,9 +7627,23 @@ country_event = {		#Britain Asia Policy - Forming the British Raj
 				target = MDR
 				transfer_troops = yes
 			}
-
-			add_state_core = 850
-			add_state_core = 423
+			MDR = { 
+				every_state = { 
+					limit = { 
+						is_claim_or_core_of_PREV = yes
+					}
+					if = { 
+						limit = { 
+							is_core_of = MDR
+						}
+						add_core_of = RAJ
+					}
+					else = { 
+						add_claim_by = RAJ
+					}
+				}
+			}
+			
 
 			set_cosmetic_tag = RAJ_Unitary_Empire
 		}
@@ -7580,8 +7672,23 @@ country_event = {		#Britain Asia Policy - Forming the British Raj
 				transfer_troops = yes
 			}
 
-			add_state_core = 850
-			add_state_core = 423
+			MDR = { 
+				every_state = { 
+					limit = { 
+						is_claim_or_core_of_PREV = yes
+					}
+					if = { 
+						limit = { 
+							is_core_of = MDR
+						}
+						add_core_of = RAJ
+					}
+					else = { 
+						add_claim_by = RAJ
+					}
+				}
+			}
+			
 
 			set_cosmetic_tag = RAJ_Federated_Empire
 		}
@@ -7615,8 +7722,22 @@ country_event = {		#Britain Asia Policy - Forming the British Raj
 				transfer_troops = yes
 			}
 
-			add_state_core = 850
-			add_state_core = 423
+			MDR = { 
+				every_state = { 
+					limit = { 
+						is_claim_or_core_of_PREV = yes
+					}
+					if = { 
+						limit = { 
+							is_core_of = MDR
+						}
+						add_core_of = RAJ
+					}
+					else = { 
+						add_claim_by = RAJ
+					}
+				}
+			}
 
 			set_cosmetic_tag = RAJ_Commonwealth
 		}
@@ -7695,7 +7816,7 @@ country_event = {		#Oceania actually forms
 		name = britain_postwar.3.a
 
 		hidden_effect  = {
-			CNG = {
+			AST = {
 				annex_country = {
                     target = NZL
                     transfer_troops = yes
@@ -7881,11 +8002,11 @@ country_event = {		# the Death of Queen Victoria
 		}
 
 		ENG = {
-			effect_tooltip = {
-				ENG_hrm_victoria = {
-					kill_character = yes
-				}
+			
+			ENG_hrm_victoria = {
+				kill_character = yes
 			}
+		
 		}
 
 		ENG = {
@@ -7894,10 +8015,16 @@ country_event = {		# the Death of Queen Victoria
 				custom_effect_tooltip = character_becomes_country_leader_tt
 				hidden_effect = {
 					add_country_leader_role = {
+						promote_leader = yes
+						country_leader = {
+							ideology = CN_VARIANT_02
+						}
+					}
+					add_country_leader_role = {
+						promote_leader = yes
 						country_leader = {
 							ideology = SS_VARIANT_01
 						}
-						promote_leader = yes
 					}
 					add_country_leader_role = {
 						country_leader = {
@@ -8018,7 +8145,7 @@ country_event = {		#Imperial Civil War Post-Event - Victoria Cloning Successful
 		ai_chance = {
 			base = 50
 		}
-
+		sound_effect = "culture_acceptance_click"
 		set_country_leader_portrait = {
 			portrait = "gfx/leaders/ENG/Portrait_ENG_Victoria_2.dds"
 		}
